@@ -1,19 +1,18 @@
 ---
 layout: default
 ---
+{% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco"' %}
 <h1 class="page-h">Novidades</h1>
-{% if site.posts.size == 0 %}
+{% if posts.size == 0 %}
   <div class="empty-state">
     <p>Não há nada aqui.</p>
     <p>Quando houver sinal, aparece por aqui.</p>
   </div>
 {% else %}
 <div class="post-list">
-  {% for post in site.posts limit: 15 %}
+  {% for post in posts limit: 15 %}
     {% if post.categories contains 'fragmentos' %}
       {% include fragment-card.html post=post %}
-    {% elsif post.categories contains 'ruido-branco' %}
-      {% include micro-card.html post=post %}
     {% else %}
       {% include entry.html post=post %}
     {% endif %}

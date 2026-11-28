@@ -5,11 +5,12 @@ layout: default
 <h1 class="page-h">{{ page.title }}</h1>
 <input class="search-field" id="site-search" type="search" placeholder="Filtrar arquivo..." autocomplete="off">
 <p>Tudo que j&aacute; passou por aqui, por ano.</p>
+{% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco"' %}
 {% assign current_year = nil %}
-{% if site.posts.size == 0 %}
+{% if posts.size == 0 %}
   <p class="empty-state">Não há nada aqui. O arquivo se monta sozinho quando houver posts.</p>
 {% else %}
-{% for post in site.posts %}
+{% for post in posts %}
   {% assign y = post.date | date: '%Y' %}
   {% if y != current_year %}
     {% unless forloop.first %}</ul>{% endunless %}

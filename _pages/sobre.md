@@ -26,7 +26,7 @@ Sinal e Ruído é um caderno de campo pessoal: descobertas, reflexões, memória
 
 ## Princípios
 
-- Nenhum cookie nem rastreador. O contador de visitas é um número anônimo, contado uma vez por sessão.
+- Nenhum cookie nem rastreador próprio. O contador de visitas é um número anônimo servido por counter.websiteout.com; ele guarda dois valores no `localStorage` do navegador.
 - Fontes servidas daqui (`assets/fonts/`), sem CDN de terceiros.
 - Vídeos e dependências externas só carregam sob demanda.
 - Leitura funciona sem JavaScript; o desktop é acessório, não requisito.

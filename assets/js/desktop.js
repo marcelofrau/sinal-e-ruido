@@ -771,18 +771,6 @@
     setTimeout(tick, 60000 - (now % 60000));
   })();
 
-  // ---------- contador de visitas (abacus: JSON + CORS, sem cookie) ----------
-  // Conta uma vez por sessão do navegador; nas outras páginas só lê. Fora do GitHub Pages não conta.
-  const odo = doc.querySelector("[data-counter] .odo");
-  if (odo && location.hostname.endsWith(".github.io")) {
-    let seen = false;
-    try { seen = sessionStorage.getItem("sr.visit") === "1"; sessionStorage.setItem("sr.visit", "1"); } catch (_) {}
-    fetch("https://abacus.jasoncameron.dev/" + (seen ? "get" : "hit") + "/" + location.hostname + "/sinal-e-ruido")
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(j => { if (Number.isFinite(j.value)) odo.textContent = String(j.value).padStart(6, "0"); })
-      .catch(() => {});
-  }
-
   // ---------- boot ----------
   load(browser);
   addEventListener("resize", () => fit(browser));

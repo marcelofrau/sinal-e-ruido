@@ -10,7 +10,8 @@
   <section class="box">
     <h2>Recentes</h2>
     <ul class="box-list box-recent">
-      {% for p in site.posts limit: 5 %}<li><a href="{{ p.url | relative_url }}" data-popup>{{ p.title | default: 'Fragmento' }}</a><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: '%d/%m' }}</time></li>{% endfor %}
+      {% assign recentes = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco"' %}
+      {% for p in recentes limit: 5 %}<li><a href="{{ p.url | relative_url }}" data-popup>{{ p.title | default: 'Fragmento' }}</a><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: '%d/%m' }}</time></li>{% endfor %}
     </ul>
   </section>
   <section class="box">
@@ -23,7 +24,7 @@
       <li><button type="button" data-open="notepad"><svg class="fa"><use href="#fa-note-sticky"/></svg>Bloco de Notas</button></li>
     </ul>
   </section>
-  <p class="counter" data-counter>Você é o visitante nº<br><span class="odo" aria-live="polite">000000</span></p>
+  <p class="counter" data-counter>Você é o visitante nº<br>{% if jekyll.environment == 'production' %}<script type="text/javascript" src="https://counter.websiteout.com/js/2/10/50/0"></script>{% else %}<span class="odo" aria-live="polite">000000</span>{% endif %}</p>
   {%- assign b = '/assets/img/88x31/' | relative_url -%}
   <div class="badges">
     <a href="{{ '/' | relative_url }}"><img src="{{ b }}netscape-now.gif" alt="Netscape Now!" width="88" height="31"></a>
