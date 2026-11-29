@@ -5,6 +5,9 @@
     {% include post-meta.html post=p %}
     <h2 class="entry-title"><a href="{{ p.url | relative_url }}" data-popup>{{ p.title }}</a></h2>
     {% if p.description %}<p class="entry-desc">{{ p.description }}</p>{% endif %}
+    {% assign preview = p.excerpt | strip_html | normalize_whitespace | truncate: 280 %}
+    {% if preview and preview != p.description %}<p class="entry-excerpt">{{ preview }}</p>{% endif %}
+    <a class="entry-more" href="{{ p.url | relative_url }}" data-popup>Continuar lendo &rarr;</a>
   </div>
   {% if p.image %}<a class="entry-thumb" href="{{ p.url | relative_url }}" data-popup tabindex="-1" aria-hidden="true"><img src="{{ p.image | relative_url }}" alt="" loading="lazy"></a>{% endif %}
 </article>
