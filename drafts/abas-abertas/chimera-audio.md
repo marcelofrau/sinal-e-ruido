@@ -8,6 +8,8 @@
 
 <!-- falta: uma frase — sintetizador de voz com modelagem física: simula pulmões, pregas vocais e via aérea em vez de tocar amostras; roda no navegador -->
 
+Navegando pela internet e pelo instagram vi um 
+
 ## Por que me pegou
 
 <!-- falta: a sua frase — o que te fez anotar isso -->
