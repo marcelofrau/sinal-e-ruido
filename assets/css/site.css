@@ -612,7 +612,7 @@ button { font: inherit; color: inherit; }
 .post-body .mermaid-box svg { max-width: 100%; height: auto; }
 .post-body div.kdmath, .post-body .katex-display { margin: 1.4em 0; overflow-x: auto; overflow-y: hidden; }
 
-/* vídeo: "Media Player" que só carrega o iframe no clique */
+/* mídia incorporada: "Media Player" que só carrega o iframe no clique */
 .post-body .media { margin: 1.8em 0; }
 .player { padding: 3px; background: var(--face); box-shadow: var(--raised); font: 11px var(--ui); }
 .player-title { display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 4px; overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, var(--navy), var(--navy2)); color: #fff; font-weight: bold; }
@@ -626,6 +626,9 @@ button { font: inherit; color: inherit; }
 .player-hint { font: 12px var(--sans); }
 .post-body .player-frame { margin: 3px 0; }
 .post-body iframe.web-embed { aspect-ratio: auto; height: clamp(420px, 78vh, 620px); }
+.player-screen.spotify-screen { aspect-ratio: auto; height: 152px; flex-direction: row; gap: 10px; }
+.player-screen.spotify-screen .player-play { width: 44px; height: 44px; font-size: 18px; }
+.fc-body iframe.spotify-frame, .post-body iframe.spotify-frame { display: block; width: 100%; height: 152px; aspect-ratio: auto; border: 0; border-radius: 12px; background: #000; }
 .player-bar { display: flex; align-items: center; gap: 3px; }
 .player-bar span, .player-bar button { display: grid; place-items: center; width: 26px; height: 22px; box-shadow: var(--raised); font-size: 11px; }
 .player-bar button { padding: 0; border: 0; background: var(--face); cursor: pointer; }
