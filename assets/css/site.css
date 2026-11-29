@@ -331,6 +331,9 @@ button { font: inherit; color: inherit; }
 .fc-menu { padding: 2px 4px; word-spacing: 8px; }
 .fc-body { padding: 10px 12px; background: #fff; box-shadow: var(--sunken); font: 14px/1.6 var(--mono); white-space: pre-wrap; color: var(--ink); }
 .fc-body p { margin: 0; }
+.fc-body figure { margin: 0; }
+.fc-body figure img { display: block; max-width: 100%; height: auto; image-rendering: auto; }
+.fc-body figcaption { margin-top: 6px; color: var(--muted); text-align: center; white-space: normal; }
 .fc-meta { padding: 3px 4px 1px; text-align: right; }
 
 /* microblog Ruído Branco: entrada curta, hora em pixel, corpo inline */
