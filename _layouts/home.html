@@ -9,7 +9,7 @@ layout: default
     <p>Quando houver sinal, aparece por aqui.</p>
   </div>
 {% else %}
-<div class="post-list">
+<div class="post-list home-feed">
   {% for post in posts limit: 15 %}
     {% if post.categories contains 'fragmentos' %}
       {% include fragment-card.html post=post %}

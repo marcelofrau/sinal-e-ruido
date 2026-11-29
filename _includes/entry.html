@@ -1,6 +1,7 @@
 {% comment %}Item de listagem (home/categoria). Param: post. Mostra "image" do front matter como miniatura, se houver.{% endcomment %}
 {% assign p = include.post %}
-<article class="entry{% if p.image %} has-thumb{% endif %}">
+{% assign band = '#00686b' %}{% for s in site.data.sections %}{% if p.categories[0] == s.key %}{% assign band = s.color %}{% endif %}{% endfor %}
+<article class="entry{% if p.image %} has-thumb{% endif %}" style="--band: {{ band }}">
   <div class="entry-text">
     {% include post-meta.html post=p %}
     <h2 class="entry-title"><a href="{{ p.url | relative_url }}" data-popup>{{ p.title }}</a></h2>
