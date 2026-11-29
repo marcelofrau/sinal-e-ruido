@@ -17,7 +17,7 @@ Blog pessoal estático. Jekyll 4.3 + GitHub Pages (deploy via Actions, não Page
 - Front matter obrigatório: `date`, `categories` (uma das chaves de `_data/sections.yml`). `title`, `tags` e `description` opcionais **apenas** nas categorias `fragmentos` e `ruido-branco`; nas demais, sempre incluir.
 - URLs são imutáveis após publicação: permalink `/:year/:month/:title/`.
 - Usar `relative_url` em todo link/asset local (site roda sob `/sinal-e-ruido/`).
-- Um post por categoria nas listagens; fragmentos são renderizados como Bloco de Notas inline (include `fragment-card.html`); posts de `ruido-branco` (microblog) são renderizados inline pelo include `micro-card.html`. Posts de `mixtape` ficam fora da home, de Recentes e do `/index.json`; têm página própria e entram no arquivo e no feed.
+- Um post por categoria nas listagens; fragmentos são renderizados como Bloco de Notas inline (include `fragment-card.html`); posts de `ruido-branco` (microblog) são renderizados inline pelo include `micro-card.html`. Posts de `mixtape` são renderizados inline na página da seção via `mixtape-card.html` (só o player, sem link para o post) e ficam fora da home, de Recentes e do `/index.json`; entram no arquivo e no feed.
 - Links para posts em listagens levam `data-popup` (abrem em janela popup via `assets/js/desktop.js`, que extrai o `.post` da página do post). Sem JS, viram link normal.
 - Índice estático `/index.json` (gerado de `_pages/index.json`) alimenta o botão Aleatório. Sempre via Liquid, nunca editar à mão o output.
 - Criar posts com `node scripts/new-post.mjs <secao> [titulo]` — não inventar front matter na mão.
