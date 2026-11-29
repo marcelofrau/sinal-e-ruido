@@ -10,7 +10,7 @@
   <section class="box">
     <h2>Recentes</h2>
     <ul class="box-list box-recent">
-      {% assign recentes = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco"' %}
+      {% assign recentes = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco" and post.categories.first != "mixtape"' %}
       {% for p in recentes limit: 5 %}<li><a href="{{ p.url | relative_url }}" data-popup>{{ p.title | default: 'Fragmento' }}</a><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: '%d/%m' }}</time></li>{% endfor %}
     </ul>
   </section>

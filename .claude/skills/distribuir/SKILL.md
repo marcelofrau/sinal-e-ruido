@@ -9,7 +9,7 @@ O dono escreve linhas curtas em `drafts/ideas.md`, agrupadas por seção (`## No
 
 ## 1. Ler e mapear
 
-Leia `drafts/ideas.md` (releia sempre — o dono edita direto nele). Cabeçalho `## Nome` → chave: Abas Abertas→abas-abertas, Entre Margens→entre-margens, O Que Fica→o-que-fica, Fora de Escopo→fora-de-escopo, Linha de comando→linha-de-comando, Fragmentos→fragmentos, Ruído Branco→ruido-branco (confira `_data/sections.yml`). Só linhas com conteúdo contam. A seção do ideas.md manda; não reclassifique.
+Leia `drafts/ideas.md` (releia sempre — o dono edita direto nele). Cabeçalho `## Nome` → chave: Abas Abertas→abas-abertas, Entre Margens→entre-margens, O Que Fica→o-que-fica, Fora de Escopo→fora-de-escopo, Linha de comando→linha-de-comando, Fragmentos→fragmentos, Ruído Branco→ruido-branco, Mixtape→mixtape (confira `_data/sections.yml`). Só linhas com conteúdo contam. A seção do ideas.md manda; não reclassifique.
 
 ## 2. Criar o stub
 

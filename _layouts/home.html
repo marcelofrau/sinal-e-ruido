@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco"' %}
+{% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco" and post.categories.first != "mixtape"' %}
 <h1 class="page-h">Novidades</h1>
 {% if posts.size == 0 %}
   <div class="empty-state">

@@ -1,7 +1,7 @@
 ---
 permalink: /index.json
 ---
-{% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco"' %}
+{% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco" and post.categories.first != "mixtape"' %}
 [
 {% for post in posts %}
   {"title": {{ post.title | default: 'Fragmento' | jsonify }},"url": {{ post.url | relative_url | jsonify }},"date": {{ post.date | date: '%Y-%m-%d' | jsonify }},"category": {{ post.categories | first | jsonify }},"excerpt": {{ post.description | default: post.excerpt | strip_html | strip_newlines | truncate: 140 | jsonify }}}{% unless forloop.last %},{% endunless %}

@@ -20,6 +20,7 @@ Leia o material colado (texto, links, imagens, vídeos). Escolha a seção:
 | `linha-de-comando` | programação: código, ferramentas, scripts, diagramas, explicação técnica |
 | `fragmentos` | nota curtíssima, ideia embrionária, semente de assunto maior |
 | `ruido-branco` | microblog: pensamento solto do dia, sem pretensão de post |
+| `mixtape` | música, faixa, álbum ou achado sonoro que entrou na fita; por que vale ouvir |
 
 Leia `secoes/<chave>.md` da escolhida. Pergunte ao usuário só se estiver ambíguo entre duas seções (cite as duas). Se o usuário disser a seção, use a dele. Não crie seção nova.
 

@@ -15,6 +15,7 @@ Blog pessoal. Jekyll + GitHub Pages. Tema: desktop Windows 98 com janelas de bot
 | Linha de Comando | `linha-de-comando` | Código, ferramentas, scripts, diagramas |
 | Fragmentos | `fragmentos` | Notas curtíssimas, sem título obrigatório |
 | Ruído Branco | `ruido-branco` | Microblog: pensamentos soltos, sem título obrigatório |
+| Mixtape | `mixtape` | Músicas e achados sonoros; fora da home |
 
 ## Fluxo de publicação
 

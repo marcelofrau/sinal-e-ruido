@@ -3,7 +3,7 @@
 // Uso:
 //   node scripts/new-post.mjs <secao> ["titulo do post"]
 //   node scripts/new-post.mjs --draft <secao> ["titulo do rascunho"]  → cria em _drafts/ sem date
-// Seções: abas-abertas, entre-margens, o-que-fica, fora-de-escopo, linha-de-comando, fragmentos, ruido-branco
+// Seções: abas-abertas, entre-margens, o-que-fica, fora-de-escopo, linha-de-comando, fragmentos, ruido-branco, mixtape
 // Em "fragmentos" e "ruido-branco" o título é opcional (slug automático).
 import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -16,6 +16,7 @@ const SECTIONS = [
   "linha-de-comando",
   "fragmentos",
   "ruido-branco",
+  "mixtape",
 ];
 
 // Título opcional apenas nestas seções; o slug automático usa o prefixo.

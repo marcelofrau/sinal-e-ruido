@@ -27,3 +27,7 @@
   name: Ruído Branco
   icon: tower-broadcast
   color: "#4a4f57"
+- key: mixtape
+  name: Mixtape
+  icon: shuffle
+  color: "#8c2f5f"
