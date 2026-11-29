@@ -340,9 +340,43 @@
     const b = e.target.closest(".player-screen[data-embed]");
     if (!b) return;
     const f = doc.createElement("iframe");
-    Object.assign(f, { src: b.dataset.embed, title: b.dataset.title, allowFullscreen: true, className: "player-frame" });
+    Object.assign(f, { src: b.dataset.embed, title: b.dataset.title, allowFullscreen: true, className: b.dataset.playerClass || "player-frame" });
     f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
     b.replaceWith(f);
+  });
+
+  // Player local: os botões da barra controlam o <video> (sem controles nativos).
+  doc.addEventListener("click", e => {
+    const b = e.target.closest("[data-player-act]");
+    if (!b) return;
+    const box = b.closest(".player-local");
+    const v = box && box.querySelector("video");
+    if (!v) return;
+    if (!v.dataset.playerReady) {
+      v.dataset.playerReady = "1";
+      const bar = box.querySelector(".player-bar");
+      const seek = bar.querySelector("[data-player-seek]");
+      const time = bar.querySelector(".player-time");
+      const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+      const pct = () => v.duration ? v.currentTime / v.duration * 100 : 0;
+      const sync = () => {
+        seek.value = pct();
+        seek.style.setProperty("--p", pct() + "%");
+        time.textContent = fmt(v.currentTime) + " / " + fmt(v.duration);
+      };
+      seek.addEventListener("input", () => {
+        if (v.duration) v.currentTime = Number(seek.value) / 100 * v.duration;
+        seek.style.setProperty("--p", seek.value + "%");
+        time.textContent = fmt(v.currentTime) + " / " + fmt(v.duration);
+      });
+      v.addEventListener("timeupdate", sync);
+      v.addEventListener("loadedmetadata", sync);
+      v.addEventListener("ended", sync);
+      sync();
+    }
+    if (b.dataset.playerAct === "play") v.play().catch(() => {});
+    else if (b.dataset.playerAct === "pause") v.pause();
+    else if (b.dataset.playerAct === "stop") { v.pause(); v.currentTime = 0; v.dispatchEvent(new Event("timeupdate")); }
   });
 
   doc.addEventListener("click", e => {

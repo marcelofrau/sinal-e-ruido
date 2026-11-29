@@ -3,6 +3,8 @@ Vídeo num post. Uso:
   {% include video.html youtube="ID" title="Título" caption="legenda opcional" %}
   {% include video.html vimeo="ID" title="..." %}
   {% include video.html src="/assets/media/x.mp4" poster="/assets/media/x.jpg" caption="..." %}
+  {% include video.html src="/assets/media/x.mp4" title="..." portrait=true %} para MP4 vertical
+MP4 local sai sem `controls`: barra com play/pause/stop (Font Awesome) e seekbar chamam desktop.js.
 YouTube/Vimeo só carregam depois do clique (nada de terceiros até lá); o desktop.js troca o botão pelo iframe.
 Sem linhas em branco nem indentação na saída: o kramdown leria como Markdown e quebraria o HTML.
 {%- endcomment -%}
@@ -18,7 +20,7 @@ Sem linhas em branco nem indentação na saída: o kramdown leria como Markdown 
 {%- endif -%}
 <figure class="media">
 {%- if include.src -%}
-<video controls preload="metadata" src="{{ include.src | relative_url }}"{% if include.poster %} poster="{{ include.poster | relative_url }}"{% endif %}></video>
+<div class="player player-local{% if include.portrait %} is-portrait{% endif %}"><div class="player-title"><img src="{{ '/assets/icons/media_player-0.png' | relative_url }}" alt="" width="16" height="16"><span>{{ t }} - Media Player</span></div><div class="player-frame"><video preload="metadata" src="{{ include.src | relative_url }}"{% if include.poster %} poster="{{ include.poster | relative_url }}"{% endif %}></video></div><div class="player-bar"><button type="button" data-player-act="play" aria-label="Reproduzir"><svg class="fa" aria-hidden="true"><use href="#fa-play"/></svg></button><button type="button" data-player-act="pause" aria-label="Pausar"><svg class="fa" aria-hidden="true"><use href="#fa-pause"/></svg></button><button type="button" data-player-act="stop" aria-label="Parar"><svg class="fa" aria-hidden="true"><use href="#fa-stop"/></svg></button><input class="player-seek" type="range" min="0" max="100" step="0.1" value="0" data-player-seek aria-label="Posição do vídeo"><b class="player-time">0:00 / 0:00</b></div></div>
 {%- else -%}
 <div class="player"><div class="player-title"><img src="{{ '/assets/icons/media_player-0.png' | relative_url }}" alt="" width="16" height="16"><span>{{ t }} - Media Player</span></div><button class="player-screen" type="button" data-embed="{{ embed }}" data-title="{{ t }}" aria-label="Reproduzir vídeo: {{ t }}"><span class="player-play" aria-hidden="true">&#9658;</span><span class="player-hint">Clique para reproduzir &middot; carrega do {{ host }}</span></button><div class="player-bar" aria-hidden="true"><span>&#9658;</span><span>&#10074;&#10074;</span><span>&#9632;</span><i></i></div></div><a class="media-alt" href="{{ watch }}">Assistir no {{ host }}</a>
 {%- endif -%}
