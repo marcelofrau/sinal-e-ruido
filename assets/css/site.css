@@ -511,6 +511,8 @@ button { font: inherit; color: inherit; }
 /* app em janela pelada: titlebar 98 + iframe cheio (Pinball) */
 .app-frame { flex: 1; min-height: 0; display: flex; background: #000; }
 .app-frame .web-frame { flex: 1; }
+.app-hint { flex-direction: column; }
+.app-hint .web-hint { background: var(--face); }
 .app-crop { overflow: hidden; }
 .app-crop .web-frame { flex: none; }
 .win-fixed { resize: none; }

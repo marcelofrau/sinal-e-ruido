@@ -7,6 +7,8 @@
   const ICONS = BASE + "/assets/icons/";
   const V = root.dataset.version ? "?v=" + root.dataset.version : "";
   const JSDOS = "https://v8.js-dos.com/latest/";
+  const SCUMM = "https://scummvm.kuendig.io/scummvm.html#--path=/data/games/comi-win-small-demo-en scumm:comi";
+  const SCUMM_LIB = "https://scummvm.kuendig.io/games.html";
   const desk = doc.getElementById("desktop");
   const tasks = doc.getElementById("tasks");
   const startBtn = doc.getElementById("start-btn");
@@ -583,6 +585,13 @@
       w = c.w + 6; h = c.h + 26; // + borda (3px) e titlebar (20px) da .win
     }
     body.append(frame);
+    if (o.hint) {
+      body.classList.add("app-hint");
+      const hint = doc.createElement("div");
+      hint.className = "web-hint";
+      hint.innerHTML = `${o.hint} <a href="${o.hintUrl}" target="_blank" rel="noopener">abrir biblioteca em nova aba</a>`;
+      body.append(hint);
+    }
     const win = makeWin({ title, icon, cls: "win-app" + (o.crop ? " win-fixed" : ""), body, w, h });
     setLoading(true, "Contatando o host: " + new URL(url).host + "...");
     frame.addEventListener("load", () => setLoading(false), { once: true });
@@ -592,7 +601,7 @@
   }
 
   // ---------- Executar... (Iniciar > Executar) ----------
-  const RUN = { notepad: "notepad", wordpad: "wordpad", write: "wordpad", calc: "calc", calculadora: "calc", sol: "sol", solitaire: "sol", paciencia: "sol", mspaint: "paint", paint: "paint", pbrush: "paint", winamp: "winamp", mirc: "mirc", winmine: "mines", minas: "mines", fortune: "fortune", biscoito: "fortune", pinball: "pinball", skifree: "skifree", ski: "skifree", command: "dos", cmd: "dos", dos: "dos", msdos: "dos", netscape: "browser", iexplore: "browser", navigator: "browser" };
+  const RUN = { notepad: "notepad", wordpad: "wordpad", write: "wordpad", calc: "calc", calculadora: "calc", sol: "sol", solitaire: "sol", paciencia: "sol", mspaint: "paint", paint: "paint", pbrush: "paint", winamp: "winamp", mirc: "mirc", winmine: "mines", minas: "mines", fortune: "fortune", biscoito: "fortune", pinball: "pinball", skifree: "skifree", ski: "skifree", scumm: "scumm", monkey: "scumm", command: "dos", cmd: "dos", dos: "dos", msdos: "dos", netscape: "browser", iexplore: "browser", navigator: "browser" };
   function runCmd(raw) {
     const c = raw.trim();
     if (/^(https?:\/\/|www\.)\S+$/i.test(c)) {
@@ -737,6 +746,7 @@
     // canvas do jogo: 600x440 em (10,30) da página, medido no headless
     else if (open === "pinball") openAppWin("https://pinball.alula.me", "3D Pinball for Windows - Space Cadet", "pinball", { crop: { x: 10, y: 30, w: 600, h: 440 } });
     else if (open === "skifree") openAppWin("https://basicallydan.github.io/skifree.js/", "SkiFree", "skifree", { w: 640, h: 480 });
+    else if (open === "scumm") openAppWin(SCUMM, "The Curse of Monkey Island - ScummVM", "joystick-3", { w: 800, h: 620, hint: "Jogo hospedado fora do blog.", hintUrl: SCUMM_LIB });
     else if (open?.startsWith("dlg:")) dialog(open.slice(4));
   }
 
