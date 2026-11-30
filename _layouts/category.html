@@ -17,9 +17,11 @@ layout: default
     {% for post in posts %}{% include fragment-card.html post=post %}{% endfor %}
   </div>
 {% elsif page.category_key == 'ruido-branco' %}
-  <div class="micro-list">
-    {% for post in posts %}{% include micro-card.html post=post %}{% endfor %}
+  {% assign mascots = 'clippy,rocky,links,merlin,genie,f1,genius' | split: ',' %}
+  <div class="micro-list" data-mascots="{{ mascots | join: ',' }}">
+    {% for post in posts %}{% include micro-card.html post=post mascots=mascots index=forloop.index0 %}{% endfor %}
   </div>
+  <script src="{{ '/assets/js/micro.js' | relative_url }}" defer></script>
 {% elsif page.category_key == 'mixtape' %}
   <div class="mixtape-list" style="counter-reset: faixa {{ posts.size | plus: 1 }}">
     {% for post in posts %}{% include mixtape-card.html post=post %}{% endfor %}

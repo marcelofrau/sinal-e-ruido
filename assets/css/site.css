@@ -403,9 +403,14 @@ button { font: inherit; color: inherit; }
 .home-feed > :first-child { margin-top: 0; }
 .home-feed > .entry .chip { background: var(--band, var(--navy)); color: #fff; }
 .home-feed > .entry .chip:visited, .home-feed > .entry .chip:hover { color: #fff; }
-.home-feed > .entry .entry-title { font-size: 26px; }
+.home-feed > .entry .entry-title { font-size: 28px; }
 .home-feed > .entry .entry-excerpt { font-size: 15px; }
-.home-feed > .entry .entry-thumb { margin: -14px -16px 14px; padding: 0; box-shadow: none; border-bottom: 1px solid var(--rule); }
+.home-feed > .entry .entry-thumb { margin: -14px -16px 14px; padding: 0; aspect-ratio: 16 / 9; box-shadow: none; border-bottom: 1px solid var(--rule); }
+/* card inteiro clicável: o link do título cobre o cartão; categoria e tags ficam acima dele */
+.home-feed > .entry { position: relative; cursor: pointer; }
+.home-feed > .entry .entry-title a::after { content: ""; position: absolute; inset: 0; }
+.home-feed > .entry a:not(.entry-title a, .entry-thumb) { position: relative; z-index: 1; }
+.home-feed > .entry:hover .entry-title a { color: var(--accent); text-decoration: underline; }
 
 .fragment-card { margin: 18px 0; padding: 3px; background: var(--face); box-shadow: var(--raised); font: 11px var(--ui); }
 .post-list > .fragment-card:first-child { margin-top: 0; }
@@ -426,8 +431,26 @@ button { font: inherit; color: inherit; }
 .fc-meta { padding: 3px 4px 1px; text-align: right; }
 
 /* microblog Ruído Branco: entrada curta, hora em pixel, corpo inline */
-.micro { padding: 12px 0 14px 14px; border-left: 2px solid var(--rule); }
-.micro-list > .micro:first-child { padding-top: 2px; }
+/* cada entrada é um balão de assistente do Office; o mascote alterna de lado (micro.js sorteia quem fala) */
+.micro { display: flex; align-items: flex-end; gap: 14px; padding: 12px 0; }
+.micro:nth-child(even) { flex-direction: row-reverse; }
+.micro-mascot { flex: none; width: 128px; height: 128px; object-fit: contain; object-position: bottom; }
+.micro-bubble { position: relative; flex: 1; min-width: 0; padding: 10px 14px 12px; background: #ffffe1; border: 1px solid #000; border-radius: 10px; box-shadow: 3px 3px 0 rgba(0, 0, 0, .18); }
+.micro-bubble::before, .micro-bubble::after { content: ""; position: absolute; bottom: 26px; border: solid transparent; }
+.micro-bubble::before { left: -15px; border-width: 8px 15px 8px 0; border-right-color: #000; }
+.micro-bubble::after { left: -13px; margin-bottom: 1px; border-width: 7px 13px 7px 0; border-right-color: #ffffe1; }
+.micro:nth-child(even) .micro-bubble::before { left: auto; right: -15px; border-width: 8px 0 8px 15px; border-left-color: #000; border-right-color: transparent; }
+.micro:nth-child(even) .micro-bubble::after { left: auto; right: -13px; border-width: 7px 0 7px 13px; border-left-color: #ffffe1; border-right-color: transparent; }
+.micro-list.is-ready .micro:not(.is-in) .micro-bubble { opacity: 0; transform: translateY(8px) scale(.97); }
+.micro-list.is-ready .micro-bubble { transition: opacity .3s ease-out, transform .3s ease-out; }
+@container (max-width: 520px) {
+  .micro, .micro:nth-child(even) { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .micro:nth-child(even) { align-items: flex-end; }
+  .micro-mascot { width: 84px; height: 84px; }
+  .micro-bubble { align-self: stretch; }
+  .micro-bubble::before, .micro-bubble::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .micro-list.is-ready .micro:not(.is-in) .micro-bubble { opacity: 1; transform: none; } .micro-list.is-ready .micro-bubble { transition: none; } }
 
 /* Mixtape: só o player, num aparelho de som escuro. A página escurece via :has (só esta seção tem .mixtape-list). */
 .page-main:has(.mixtape-list) {

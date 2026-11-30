@@ -1,8 +1,13 @@
-{% comment %}Entrada de microblog (Ruído Branco): hora como link pro post, título opcional, conteúdo inline.{% endcomment %}
+{% comment %}Entrada de microblog (Ruído Branco): balão de assistente do Office com mascote; hora como link pro post, título opcional, conteúdo inline. Params: post, mascots (lista), index. O micro.js sorteia o mascote; sem JS vale a ordem.{% endcomment %}
+{%- assign i = include.index | modulo: include.mascots.size -%}
+{%- assign m = include.mascots[i] -%}
 <article class="micro">
-  <header class="micro-meta">
-    <a href="{{ include.post.url | relative_url }}" data-popup title="Abrir post">{{ include.post.date | date: '%d/%m/%Y %H:%M' }}</a>
-    {% if include.post.title %}<span>{{ include.post.title }}</span>{% endif %}
-  </header>
-  <div class="micro-body">{{ include.post.content }}</div>
+  <img class="micro-mascot" src="{{ '/assets/img/mascotes/' | append: m | append: '.png' | relative_url }}" alt="" width="128" height="128" loading="lazy">
+  <div class="micro-bubble">
+    <header class="micro-meta">
+      <a href="{{ include.post.url | relative_url }}" data-popup title="Abrir post">{{ include.post.date | date: '%d/%m/%Y %H:%M' }}</a>
+      {% if include.post.title %}<span>{{ include.post.title }}</span>{% endif %}
+    </header>
+    <div class="micro-body">{{ include.post.content }}</div>
+  </div>
 </article>
