@@ -204,7 +204,8 @@
   }
 
   function closeMenus(except) {
-    doc.querySelectorAll(".win-menu:not([hidden])").forEach(m => { if (m !== except) m.hidden = true; });
+    // subpasta (.wm-sub) fica de fora: ela abre por CSS e com hidden (que é !important no site.css) nunca mais apareceria
+    doc.querySelectorAll(".win-menu:not([hidden]):not(.wm-sub > .win-menu)").forEach(m => { if (m !== except) m.hidden = true; });
     doc.querySelectorAll(".ns-mi > [aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false"));
     doc.querySelectorAll(".wm-sub.is-open").forEach(closeSub);
     if (except !== startMenu) {

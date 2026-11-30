@@ -45,7 +45,7 @@
       btn.addEventListener("click", e => {
         e.stopPropagation(); // senão o handler global fecha o menu na hora
         const open = m.hidden;
-        doc.querySelectorAll(".win-menu:not([hidden])").forEach(x => { x.hidden = true; });
+        doc.querySelectorAll(".win-menu:not([hidden]):not(.wm-sub > .win-menu)").forEach(x => { x.hidden = true; }); // subpasta de favoritos abre por CSS
         if (open) {
           m.querySelectorAll(".mines-opt").forEach(b => { if (b._chk) b.dataset.chk = b._chk() ? "✓" : ""; });
           m.hidden = false;

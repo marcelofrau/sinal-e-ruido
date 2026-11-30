@@ -1,7 +1,8 @@
 {%- comment -%}Pastas de _data/bookmarks.yml como menu em cascata (.wm-sub dentro de .win-menu; abre no desktop.js/CSS).
+A subpasta não leva o atributo hidden: o site.css tem [hidden] com !important, que venceria o .wm-sub.is-open; quem esconde é o CSS.
 Recursivo: subpastas vêm antes dos links, como no Netscape. GitHub abre em aba real (bloqueia frame); o resto no Netscape (data-frame).{%- endcomment -%}
 {%- for g in include.groups -%}
-<div class="wm-sub"><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="{{ '/assets/icons/directory_closed-3.png' | relative_url }}" alt="" width="16" height="16">{{ g.group }}</button><div class="win-menu" role="menu" hidden>
+<div class="wm-sub"><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="{{ '/assets/icons/directory_closed-3.png' | relative_url }}" alt="" width="16" height="16">{{ g.group }}</button><div class="win-menu" role="menu">
 {%- if g.groups %}{% include bookmarks-menu.html groups=g.groups %}{% if g.links %}<hr>{% endif %}{% endif -%}
 {%- for l in g.links -%}
 {%- if l.url contains 'github.com' -%}<a role="menuitem" href="{{ l.url }}" target="_blank" rel="noopener"{% if l.desc %} title="{{ l.desc | escape }}"{% endif %}>
