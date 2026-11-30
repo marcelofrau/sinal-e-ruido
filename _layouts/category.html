@@ -21,7 +21,7 @@ layout: default
     {% for post in posts %}{% include micro-card.html post=post %}{% endfor %}
   </div>
 {% elsif page.category_key == 'mixtape' %}
-  <div class="mixtape-list">
+  <div class="mixtape-list" style="counter-reset: faixa {{ posts.size | plus: 1 }}">
     {% for post in posts %}{% include mixtape-card.html post=post %}{% endfor %}
   </div>
 {% else %}

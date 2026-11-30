@@ -1,3 +1,4 @@
-{% comment %}Player inline da Mixtape: sem título, meta ou link para a subpágina do post.{% endcomment %}
+{% comment %}Player inline da Mixtape: sem título, meta ou link para a subpágina do post.
+O VU meter é decorativo (o áudio do YouTube vem de outro domínio, não dá pra medir): dança enquanto o player toca (.is-playing, desktop.js).{% endcomment %}
 {% assign p = include.post %}
-<article class="mixtape-card">{{ p.content }}</article>
+<article class="mixtape-card">{{ p.content }}<div class="vu" aria-hidden="true"><span class="vu-ch">L</span><i><b></b></i><span class="vu-ch">R</span><i><b></b></i></div></article>

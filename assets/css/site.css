@@ -31,6 +31,7 @@
   --raised: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shadow), inset 2px 2px var(--light);
   --sunken: inset -1px -1px var(--hi), inset 1px 1px var(--shadow), inset -2px -2px var(--light), inset 2px 2px var(--dark);
   --taskbar: 30px;
+  --measure: 40rem;
 }
 
 /* Fontes do Google Fonts servidas daqui (subset latino, OFL): nenhuma requisição a terceiros. Ver assets/fonts/README.md */
@@ -141,8 +142,21 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Netscape Communicator 4 ---------- */
 .ns-menubar { flex: none; display: flex; padding: 1px 0 2px; border-bottom: 1px solid var(--shadow); box-shadow: 0 1px var(--hi); }
-.ns-menubar > * { padding: 2px 7px; background: none; border: 0; }
-.ns-menubar > button:hover { box-shadow: inset -1px -1px var(--shadow), inset 1px 1px var(--hi); }
+.ns-mi { position: relative; }
+.ns-mi > button { padding: 2px 7px; background: none; border: 0; color: #000; }
+.ns-mi > button:hover { box-shadow: inset -1px -1px var(--shadow), inset 1px 1px var(--hi); }
+.ns-mi > button[aria-expanded=true] { box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--hi); }
+/* Seções: o menu que leva ao conteúdo ganha um ▾ pra mostrar que tem mais coisa ali */
+.ns-mi-hot > button::after { content: " ▾"; font-size: 9px; }
+.ns-mi .win-menu { top: 100%; left: 0; z-index: 20; min-width: 200px; }
+.win-menu a {
+  display: flex; align-items: center; gap: 8px; padding: 3px 14px 3px 20px;
+  color: #000; text-decoration: none; white-space: nowrap;
+}
+.win-menu a:visited { color: #000; }
+.win-menu a:hover, .win-menu a:focus { background: var(--navy); color: #fff; outline: none; }
+.win-menu a .fa { width: 13px; height: 13px; flex: none; margin-left: -6px; }
+.win-menu a:hover .fa, .win-menu a:focus .fa { color: #fff !important; }
 .ns-bar {
   flex: none; position: relative; display: flex; align-items: center; gap: 2px;
   padding: 2px 4px; border-bottom: 1px solid var(--shadow); box-shadow: 0 1px var(--hi);
@@ -190,8 +204,8 @@ button { font: inherit; color: inherit; }
 .pop { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pop-page { flex: 1; min-height: 0; overflow: auto; margin: 1px; padding: 0 0 40px; background: var(--paper); box-shadow: var(--sunken); container-type: inline-size; }
 /* no popup a faixa do título ocupa a largura toda; o resto fica numa coluna de leitura centralizada */
-.pop-page .post-head { margin-bottom: 30px; padding-inline: max(24px, calc((100% - 72ch) / 2)); }
-.pop-page .post > :not(.post-head) { width: min(72ch, 100% - 48px); margin-inline: auto; }
+.pop-page .post-head { margin-bottom: 30px; padding-inline: max(24px, calc((100% - var(--measure)) / 2)); }
+.pop-page .post > :not(.post-head) { width: min(var(--measure), 100% - 48px); margin-inline: auto; }
 .pop-wait { font: 13px var(--ui); }
 
 /* ---------- MS-DOS ---------- */
@@ -314,16 +328,17 @@ button { font: inherit; color: inherit; }
 .empty-state { padding: 26px 18px; text-align: center; background: #fff; box-shadow: var(--sunken); }
 .empty-state p { margin: 0 0 6px; font: 16px/1.5 var(--serif); color: var(--ink); }
 .empty-state p + p { margin: 0; font: 12px/1.5 var(--mono); color: var(--muted); }
-.entry { display: flex; gap: 18px; padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
+/* imagem vira capa acima do texto: com ou sem imagem o texto ocupa a mesma largura */
+.entry { display: flex; flex-direction: column; padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
 .post-list > :first-child { padding-top: 0; }
-.entry-text { flex: 1; min-width: 0; }
+.entry-text { min-width: 0; }
 .entry-title { margin: 2px 0 4px; font: 600 22px/1.25 var(--display); letter-spacing: -.005em; text-wrap: balance; }
 .page .entry-title a, .page .entry-title a:visited { color: var(--ink); text-decoration: none; }
 .page .entry-title a:hover { color: var(--accent); text-decoration: underline; }
 .entry-desc { margin: 0; max-width: 62ch; color: #41464e; }
 .entry-excerpt { margin: 8px 0 0; max-width: 62ch; color: #3a3f47; }
 .entry-more { display: inline-block; margin-top: 10px; font: 12px var(--mono); }
-.entry-thumb { flex: none; align-self: flex-start; width: 136px; aspect-ratio: 4 / 3; padding: 2px; background: var(--face); box-shadow: var(--sunken); }
+.entry-thumb { order: -1; display: block; aspect-ratio: 21 / 9; margin-bottom: 12px; padding: 2px; background: var(--face); box-shadow: var(--sunken); }
 .entry-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 
 /* home: posts normais viram janela com a cor da seção, para não sumir entre os fragmentos */
@@ -333,14 +348,17 @@ button { font: inherit; color: inherit; }
 .home-feed > .entry .chip:visited, .home-feed > .entry .chip:hover { color: #fff; }
 .home-feed > .entry .entry-title { font-size: 26px; }
 .home-feed > .entry .entry-excerpt { font-size: 15px; }
+.home-feed > .entry .entry-thumb { margin: -14px -16px 14px; padding: 0; box-shadow: none; border-bottom: 1px solid var(--rule); }
 
-.fragment-card { margin: 18px 0; max-width: 580px; padding: 3px; background: var(--face); box-shadow: var(--raised); font: 11px var(--ui); }
+.fragment-card { margin: 18px 0; padding: 3px; background: var(--face); box-shadow: var(--raised); font: 11px var(--ui); }
 .post-list > .fragment-card:first-child { margin-top: 0; }
 .fc-title { display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 3px; background: linear-gradient(90deg, var(--navy), var(--navy2)); color: #fff; font-weight: bold; }
 .fc-title span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fc-menu { padding: 2px 4px; word-spacing: 8px; }
-.fc-body { padding: 10px 12px; background: #fff; box-shadow: var(--sunken); font: 14px/1.6 var(--mono); white-space: pre-wrap; color: var(--ink); }
-.fc-body p { margin: 0; }
+.fc-body { padding: 10px 12px; background: #fff; box-shadow: var(--sunken); font: 14px/1.6 var(--mono); color: var(--ink); }
+/* pre-line só no texto: no bloco inteiro as quebras do HTML entre figura/vídeo/parágrafo viravam linhas em branco */
+.fc-body p { margin: 0; white-space: pre-line; }
+.fc-body > :not(:first-child) { margin-top: 1.1em; }
 .fc-body figure { margin: 0; }
 .fc-body figure img { display: block; max-width: 100%; height: auto; image-rendering: auto; }
 .fc-body figcaption { margin-top: 6px; color: var(--muted); text-align: center; white-space: normal; }
@@ -350,10 +368,58 @@ button { font: inherit; color: inherit; }
 .micro { padding: 12px 0 14px 14px; border-left: 2px solid var(--rule); }
 .micro-list > .micro:first-child { padding-top: 2px; }
 
-/* Mixtape: só o player, sem título, meta ou link de post */
-.mixtape-list { gap: 22px; }
-.mixtape-card { max-width: 580px; }
-.mixtape-card .media { margin: 0; }
+/* Mixtape: só o player, num aparelho de som escuro. A página escurece via :has (só esta seção tem .mixtape-list). */
+.page-main:has(.mixtape-list) {
+  --mx: #e0559b; /* rosa neon, a cor da seção (#8c2f5f) acesa */
+  padding: 20px 22px 26px; color: #ddd6e6; box-shadow: var(--sunken);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px), radial-gradient(120% 70% at 50% 0%, #2a1828, #121117 65%);
+}
+.page-main:has(.mixtape-list) .page-h { color: var(--mx); text-shadow: 0 0 8px rgba(224, 85, 155, .55); }
+.page-main:has(.mixtape-list) .page-h::after { background: repeating-linear-gradient(90deg, var(--mx) 0 2px, transparent 2px 4px); opacity: .45; }
+.page-main:has(.mixtape-list) .section-desc { color: #c9c1d6; }
+.page-main:has(.mixtape-list) .section-count { color: #8d859c; }
+.mixtape-list { gap: 26px; }
+.mixtape-card {
+  counter-increment: faixa -1; display: flex; flex-direction: column; padding: 10px 10px 12px;
+  background: linear-gradient(180deg, #2b2833, #1c1a22); border: 1px solid #3a3644; border-radius: 6px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .06), 0 10px 24px rgba(0, 0, 0, .45);
+}
+.mixtape-card .media { display: contents; } /* deixa o VU entrar entre a tela e o link "Assistir no YouTube" */
+.mixtape-card .player { padding: 0; background: none; box-shadow: none; }
+.mixtape-card .player-title { height: 22px; padding: 0 8px 0 0; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #8c2f5f, #2c1530); }
+.mixtape-card .player-title img { display: none; }
+.mixtape-card .player-title::before { content: "FAIXA " counter(faixa, decimal-leading-zero); align-self: stretch; display: grid; place-items: center; margin-right: 6px; padding: 0 7px; background: #000; color: var(--mx); font: 11px var(--mono); letter-spacing: .08em; }
+.mixtape-card .player-screen, .mixtape-card .player > iframe { margin: 0; box-shadow: none; }
+.mixtape-card .player-screen { background: radial-gradient(ellipse at center, #3a1636, #050407 72%); }
+.mixtape-card .player-play { border-color: var(--mx); box-shadow: 0 0 14px rgba(224, 85, 155, .45); }
+.mixtape-card .player-bar { display: none; } /* a barra falsa não controla o YouTube; o VU faz esse papel visual */
+.mixtape-card .media-alt { order: 2; align-self: flex-end; color: #a99fbb; }
+.mixtape-card .media-alt:visited { color: #a99fbb; }
+.mixtape-card .media-alt:hover { color: var(--mx); }
+/* VU meter de LED: decorativo, o áudio do YouTube vem de outro domínio e não dá pra medir. Dança enquanto toca. */
+.vu {
+  order: 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 8px; margin-top: 10px; padding: 8px 10px;
+  background: #08070a; border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 0 12px rgba(0, 0, 0, .9), 0 1px rgba(255, 255, 255, .05);
+}
+.vu-ch { font: 10px/1 var(--mono); color: #7d7590; }
+.vu i {
+  position: relative; display: block; height: 9px;
+  background: linear-gradient(90deg, #17451f 0 64%, #4a4318 64% 84%, #481a1a 84%);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+}
+.vu b { position: absolute; inset: 0; background: linear-gradient(90deg, #39ff6a 0 64%, #ffd83a 64% 84%, #ff4040 84%); clip-path: inset(0 100% 0 0); transition: clip-path .4s; }
+.mixtape-card:has(.is-playing) .vu b { animation: vu 1.7s linear infinite; }
+.mixtape-card:has(.is-playing) .vu i:last-child b { animation-duration: 1.3s; animation-direction: reverse; }
+@keyframes vu {
+  0% { clip-path: inset(0 62% 0 0); } 8% { clip-path: inset(0 30% 0 0); } 16% { clip-path: inset(0 48% 0 0); }
+  24% { clip-path: inset(0 20% 0 0); } 33% { clip-path: inset(0 40% 0 0); } 41% { clip-path: inset(0 10% 0 0); }
+  50% { clip-path: inset(0 35% 0 0); } 58% { clip-path: inset(0 55% 0 0); } 66% { clip-path: inset(0 25% 0 0); }
+  75% { clip-path: inset(0 44% 0 0); } 83% { clip-path: inset(0 16% 0 0); } 91% { clip-path: inset(0 50% 0 0); }
+  100% { clip-path: inset(0 62% 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mixtape-card:has(.is-playing) .vu b { animation: none; clip-path: inset(0 35% 0 0); }
+}
 .micro-meta { display: flex; gap: 12px; align-items: baseline; margin-bottom: 5px; font: 400 10.5px/1.4 var(--pixel); letter-spacing: .04em; color: var(--muted); }
 .micro-meta a, .micro-meta a:visited { color: inherit; text-decoration: none; }
 .micro-meta a:hover { color: var(--accent); text-decoration: underline; }
@@ -520,12 +586,13 @@ button { font: inherit; color: inherit; }
   .badges { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, 88px); }
 }
 @container (max-width: 520px) {
-  .entry-thumb { width: 84px; }
   .entry-title { font-size: 19px; }
 }
 
 /* ---------- post (página e popup) ---------- */
 .post { color: var(--ink); font: 15px/1.55 var(--sans); }
+/* uma largura de leitura só pra capa, texto, vídeos e rodapé ("ch" mudava com a fonte de cada bloco) */
+.post > :not(.post-head) { max-width: var(--measure); }
 /* faixa do título: mesma ideia do cabeçalho azul, na cor da seção (--band, de sections.yml) */
 .post-head {
   --band: #00686b;
@@ -547,7 +614,7 @@ button { font: inherit; color: inherit; }
 .post-hero figcaption { margin-top: 6px; font: 12.5px/1.45 var(--mono); color: var(--muted); text-align: right; }
 .post-hero img { display: block; width: 100%; height: auto; image-rendering: auto; border: 1px solid var(--rule); }
 
-.post-body { max-width: 68ch; font: 19px/1.7 var(--serif); }
+.post-body { font: 19px/1.7 var(--serif); }
 .post-body > *, .post-body p, .post-body ul, .post-body ol { margin: 0 0 1.1em; }
 .post-body h2 { margin: 1.9em 0 .6em; font: 600 1.32em/1.25 var(--display); }
 .post-body h3 { margin: 1.6em 0 .5em; font: 700 1.05em/1.3 var(--sans); }
@@ -574,7 +641,7 @@ button { font: inherit; color: inherit; }
 .post-body figure { margin: 1.8em 0; }
 .post-body figure > img { display: block; margin: 0 auto; border: 1px solid var(--rule); }
 .post-body figcaption { margin-top: 8px; font: 12.5px/1.45 var(--mono); color: var(--muted); text-align: center; }
-.fc-body iframe.player-frame, .post-body iframe, .post-body video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #000; }
+.post-body iframe, .post-body video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #000; }
 .post-body :not(pre) > code { padding: .1em .35em; background: var(--tint); border: 1px solid var(--rule); border-radius: 2px; font: .84em var(--mono); }
 .post-body kbd { display: inline-block; padding: 0 .45em; background: var(--face); box-shadow: var(--raised); color: #000; font: 600 .74em/1.8 var(--sans); }
 .post-body mark { background: #fff2a8; padding: 0 .1em; }
@@ -626,6 +693,7 @@ button { font: inherit; color: inherit; }
 .post-body div.kdmath, .post-body .katex-display { margin: 1.4em 0; overflow-x: auto; overflow-y: hidden; }
 
 /* vídeo: "Media Player" que só carrega o iframe no clique */
+.media { margin: 0; }
 .post-body .media { margin: 1.8em 0; }
 .player { padding: 3px; background: var(--face); box-shadow: var(--raised); font: 11px var(--ui); }
 .player-title { display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 4px; overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, var(--navy), var(--navy2)); color: #fff; font-weight: bold; }
@@ -637,8 +705,11 @@ button { font: inherit; color: inherit; }
 .player-play { display: grid; place-items: center; width: 64px; height: 64px; padding-left: 5px; border: 2px solid rgba(255, 255, 255, .65); border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 26px; transition: transform .15s, background .15s; }
 .player-screen:hover .player-play, .player-screen:focus-visible .player-play { transform: scale(1.08); background: rgba(255, 255, 255, .22); }
 .player-hint { font: 12px var(--sans); }
-.fc-body .player-frame, .post-body .player-frame { margin: 3px 0; }
-.post-body iframe.web-embed { aspect-ratio: auto; height: clamp(420px, 78vh, 620px); }
+/* iframe que o desktop.js põe no lugar do botão: vale em qualquer lugar (post, fragmento, microblog, mixtape) */
+.player > iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 3px 0; border: 0; background: #000; box-shadow: var(--sunken); }
+.player > iframe.web-embed { aspect-ratio: auto; height: clamp(420px, 78vh, 620px); }
+/* depois de carregar, a barra falsa (que não controla o YouTube) sai */
+.player.is-loaded > .player-bar { display: none; }
 .player-bar { display: flex; align-items: center; gap: 3px; }
 .player-bar span, .player-bar button { display: grid; place-items: center; width: 26px; height: 22px; box-shadow: var(--raised); font-size: 11px; }
 .player-bar button { padding: 0; border: 0; background: var(--face); cursor: pointer; }
@@ -654,7 +725,8 @@ button { font: inherit; color: inherit; }
 .player-seek::-moz-range-thumb { width: 8px; height: 14px; border: 0; border-radius: 0; background: var(--face); box-shadow: var(--raised); }
 .player-bar b { flex: none; min-width: 76px; text-align: right; font: 10px var(--mono); }
 .media-alt { display: inline-block; margin-top: 6px; font: 12px var(--mono); }
-.post-body .media video { box-shadow: 0 0 0 1px var(--rule); }
+.player-local.is-playing [data-player-act=play] { box-shadow: var(--sunken); }
+.player-local video { cursor: pointer; }
 /* MP4 local também entra em janela 98; is-portrait mantém 9:16 estreito */
 .player-local .player-frame { display: flex; justify-content: center; margin: 3px 0; padding: 6px; background: #000; box-shadow: var(--sunken); }
 .player-local video { display: block; flex: 1; min-width: 0; width: 100%; height: auto; aspect-ratio: auto; box-shadow: none; }

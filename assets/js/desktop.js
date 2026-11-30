@@ -200,6 +200,7 @@
 
   function closeMenus(except) {
     doc.querySelectorAll(".win-menu:not([hidden])").forEach(m => { if (m !== except) m.hidden = true; });
+    doc.querySelectorAll(".ns-mi > [aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false"));
     if (except !== startMenu) {
       startMenu.hidden = true;
       closeSubs();
@@ -340,19 +341,32 @@
     const b = e.target.closest(".player-screen[data-embed]");
     if (!b) return;
     const f = doc.createElement("iframe");
-    Object.assign(f, { src: b.dataset.embed, title: b.dataset.title, allowFullscreen: true, className: b.dataset.playerClass || "player-frame" });
+    const src = new URL(b.dataset.embed, location.href);
+    const yt = /(^|\.)youtube(-nocookie)?\.com$/.test(src.hostname);
+    if (yt) { src.searchParams.set("enablejsapi", "1"); src.searchParams.set("origin", location.origin); }
+    Object.assign(f, { src: src.href, title: b.dataset.title, allowFullscreen: true, className: b.dataset.playerClass || "player-frame" });
     f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+    const player = b.closest(".player");
+    player?.classList.add("is-loaded", "is-playing"); // autoplay=1; no YouTube o estado real chega pelo postMessage abaixo
+    // "listening" faz o player do YouTube mandar infoDelivery com o playerState, sem carregar a IFrame API
+    if (yt) f.addEventListener("load", () => f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), src.origin));
     b.replaceWith(f);
   });
+  addEventListener("message", e => {
+    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || typeof e.data !== "string") return;
+    let d;
+    try { d = JSON.parse(e.data); } catch { return; }
+    const st = d.event === "onStateChange" ? d.info : d.info?.playerState;
+    if (typeof st !== "number") return;
+    const f = [...doc.querySelectorAll(".player > iframe")].find(x => x.contentWindow === e.source);
+    f?.parentElement.classList.toggle("is-playing", st === 1 || st === 3); // 1 tocando, 3 carregando
+  });
 
-  // Player local: os botões da barra controlam o <video> (sem controles nativos).
-  doc.addEventListener("click", e => {
-    const b = e.target.closest("[data-player-act]");
-    if (!b) return;
-    const box = b.closest(".player-local");
-    const v = box && box.querySelector("video");
-    if (!v) return;
-    if (!v.dataset.playerReady) {
+  // Player local: os botões da barra controlam o <video> (sem controles nativos); clicar no vídeo alterna play/pause.
+  // Liga os eventos no primeiro toque/foco em qualquer parte do player, pra a seekbar funcionar antes do play.
+  function playerReady(box) {
+    const v = box.querySelector("video");
+    if (v && !v.dataset.playerReady) {
       v.dataset.playerReady = "1";
       const bar = box.querySelector(".player-bar");
       const seek = bar.querySelector("[data-player-seek]");
@@ -372,11 +386,26 @@
       v.addEventListener("timeupdate", sync);
       v.addEventListener("loadedmetadata", sync);
       v.addEventListener("ended", sync);
+      const state = () => box.classList.toggle("is-playing", !v.paused);
+      v.addEventListener("play", state);
+      v.addEventListener("pause", state);
       sync();
     }
-    if (b.dataset.playerAct === "play") v.play().catch(() => {});
-    else if (b.dataset.playerAct === "pause") v.pause();
-    else if (b.dataset.playerAct === "stop") { v.pause(); v.currentTime = 0; v.dispatchEvent(new Event("timeupdate")); }
+    return v;
+  }
+  for (const ev of ["pointerdown", "focusin"]) doc.addEventListener(ev, e => {
+    const box = e.target.closest?.(".player-local");
+    if (box) playerReady(box);
+  });
+  doc.addEventListener("click", e => {
+    const t = e.target.closest("[data-player-act], .player-local video");
+    const box = t && t.closest(".player-local");
+    const v = box && playerReady(box);
+    if (!v) return;
+    const act = t.dataset.playerAct || (v.paused ? "play" : "pause");
+    if (act === "play") v.play().catch(() => {});
+    else if (act === "pause") v.pause();
+    else if (act === "stop") { v.pause(); v.currentTime = 0; v.dispatchEvent(new Event("timeupdate")); }
   });
 
   doc.addEventListener("click", e => {
@@ -784,6 +813,26 @@
     if (!e.target.closest(".win-menu, .startmenu, #start-btn")) closeMenus();
   });
   doc.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
+
+  // Barra de menus do Netscape: clique abre/fecha; com um menu aberto, passar o mouse troca de menu, como no Windows.
+  const menubar = doc.querySelector(".ns-menubar");
+  const openMi = btn => {
+    closeMenus();
+    btn.nextElementSibling.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+  };
+  menubar?.addEventListener("click", e => {
+    const b = e.target.closest(".ns-mi > button");
+    if (b) {
+      e.stopPropagation(); // senão o handler global fecha o menu na hora
+      if (b.getAttribute("aria-expanded") === "true") closeMenus(); else openMi(b);
+    } else if (e.target.closest("[role=menuitem]")) closeMenus(); // o item ainda chega aos handlers globais (data-open, data-cmd...)
+  });
+  menubar?.addEventListener("pointerover", e => {
+    const b = e.target.closest(".ns-mi > button");
+    // só mouse: no toque o pointerover vem antes do click, que fecharia o menu recém-aberto
+    if (e.pointerType === "mouse" && b && b.getAttribute("aria-expanded") !== "true" && menubar.querySelector(".win-menu:not([hidden])")) openMi(b);
+  });
   doc.getElementById("shutdown").addEventListener("click", e => { e.currentTarget.hidden = true; });
 
   // ---------- comandos da toolbar do Netscape ----------

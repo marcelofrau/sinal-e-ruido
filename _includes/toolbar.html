@@ -1,8 +1,36 @@
 {% comment %}Netscape 4: barra de menus + Navigation Toolbar + Personal Toolbar.
 Ícones da toolbar: tema Classic do Mozilla 1.x (que imitava o NS4), MPL — ver assets/img/ns/README.md.{% endcomment %}
 {% assign ns = '/assets/img/ns/' | relative_url %}
+{% comment %}Barra de menus com dropdowns de verdade (.win-menu, o mesmo do Campo Minado); abre/fecha no desktop.js.{% endcomment %}
 <div class="ns-menubar">
-  <span aria-hidden="true"><u>A</u>rquivo</span><span aria-hidden="true"><u>E</u>ditar</span><span aria-hidden="true"><u>E</u>xibir</span><span aria-hidden="true"><u>I</u>r</span><span aria-hidden="true"><u>C</u>ommunicator</span><button type="button" data-open="help"><u>A</u>juda</button>
+  <span class="ns-mi"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>A</u>rquivo</button><div class="win-menu" role="menu" hidden>
+    <a role="menuitem" href="{{ '/' | relative_url }}">Página inicial</a>
+    <a role="menuitem" href="{{ '/arquivo/' | relative_url }}">Arquivo de posts</a>
+    <button role="menuitem" type="button" data-random>Post aleatório</button>
+    <a role="menuitem" href="{{ '/feed.xml' | relative_url }}">Assinar o feed RSS…</a>
+    <hr>
+    <button role="menuitem" type="button" data-cmd="print">Imprimir…</button>
+  </div></span>
+  <span class="ns-mi"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>E</u>xibir</button><div class="win-menu" role="menu" hidden>
+    <button role="menuitem" type="button" data-cmd="reload">Recarregar</button>
+    <button role="menuitem" type="button" data-cmd="stop">Parar</button>
+    <hr>
+    <a role="menuitem" href="{{ '/arquivo/' | relative_url }}">Localizar no arquivo…</a>
+  </div></span>
+  <span class="ns-mi ns-mi-hot"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>S</u>eções</button><div class="win-menu" role="menu" hidden>
+    {% for s in site.data.sections %}<a role="menuitem" href="{{ '/' | append: s.key | append: '/' | relative_url }}"><svg class="fa" aria-hidden="true" style="color: {{ s.color }}"><use href="#fa-{{ s.icon }}"/></svg>{{ s.name }}</a>{% endfor %}
+    <hr>
+    <a role="menuitem" href="{{ '/arquivo/' | relative_url }}">Tudo, em ordem de data</a>
+  </div></span>
+  <span class="ns-mi"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>F</u>avoritos</button><div class="win-menu" role="menu" hidden>
+    <a role="menuitem" href="{{ '/favoritos/' | relative_url }}">Organizar favoritos…</a>
+    <hr>
+    {% for g in site.data.bookmarks %}{% for l in g.links %}{% assign c = l.url | slice: 0 %}{% if c == '/' %}<a role="menuitem" href="{{ l.url | relative_url }}" data-frame="{{ l.title }}">{{ l.title }}</a>{% endif %}{% endfor %}{% endfor %}
+  </div></span>
+  <span class="ns-mi"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>A</u>juda</button><div class="win-menu" role="menu" hidden>
+    <button role="menuitem" type="button" data-open="help">Tópicos da Ajuda</button>
+    <button role="menuitem" type="button" data-open="dlg:security">Informações de segurança</button>
+  </div></span>
 </div>
 <nav class="ns-bar ns-nav" aria-label="Navegação">
   <button class="ns-btn" type="button" data-cmd="back"><img src="{{ ns }}back.png" alt=""><span>Voltar</span></button>
