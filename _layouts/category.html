@@ -27,7 +27,7 @@ layout: default
     {% for post in posts %}{% include mixtape-card.html post=post %}{% endfor %}
   </div>
 {% else %}
-  <div class="post-list">
+  <div class="post-list home-feed">
     {% for post in posts %}{% include entry.html post=post %}{% endfor %}
   </div>
 {% endif %}
