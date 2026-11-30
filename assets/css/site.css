@@ -901,7 +901,6 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .is-loading .prog { animation: none; }
-  .throbber { background-image: url(../img/netscape-throbber.png); }
   .ft-bubble.is-new { animation: none; }
 }
 
