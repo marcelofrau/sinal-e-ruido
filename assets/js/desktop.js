@@ -348,34 +348,10 @@
     const b = e.target.closest(".player-screen[data-embed]");
     if (!b) return;
     const f = doc.createElement("iframe");
-    const src = new URL(b.dataset.embed, location.href);
-    const yt = /(^|\.)youtube(-nocookie)?\.com$/.test(src.hostname);
-    if (yt) { src.searchParams.set("enablejsapi", "1"); src.searchParams.set("origin", location.origin); }
-    Object.assign(f, { src: src.href, title: b.dataset.title, allowFullscreen: true, className: b.dataset.playerClass || "player-frame" });
+    Object.assign(f, { src: b.dataset.embed, title: b.dataset.title, allowFullscreen: true, className: b.dataset.playerClass || "player-frame" });
     f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
-    const player = b.closest(".player");
-    player?.classList.add("is-loaded");
-    if (!yt) player?.classList.add("is-playing"); // Vimeo/web não avisam; no YouTube quem liga é o postMessage abaixo
-    // "listening" faz o player do YouTube mandar infoDelivery com o playerState, sem carregar a IFrame API
-    if (yt) f.addEventListener("load", () => f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), src.origin));
+    b.closest(".player")?.classList.add("is-loaded"); // some a barra falsa, que não controla o YouTube
     b.replaceWith(f);
-  });
-  addEventListener("message", e => {
-    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || typeof e.data !== "string") return;
-    let d;
-    try { d = JSON.parse(e.data); } catch { return; }
-    if (d.event !== "infoDelivery" && d.event !== "onStateChange") return; // o initialDelivery traz o -1 de antes do autoplay
-    const f = [...doc.querySelectorAll(".player > iframe")].find(x => x.contentWindow === e.source);
-    if (!f) return;
-    const p = f.parentElement, st = d.event === "onStateChange" ? d.info : d.info?.playerState, t = d.info?.currentTime;
-    // Medido no site: o playerState 1 nunca chega; o confiável é o currentTime andando (~4x/s enquanto toca).
-    if (typeof t === "number" && t !== f._t) {
-      f._t = t;
-      p.classList.add("is-playing");
-      clearTimeout(f._idle);
-      f._idle = setTimeout(() => p.classList.remove("is-playing"), 1500); // parou de andar: pausado ou travado
-    }
-    if (st === 0 || st === 2) { clearTimeout(f._idle); p.classList.remove("is-playing"); } // 0 fim, 2 pausa
   });
 
   // Player local: os botões da barra controlam o <video> (sem controles nativos); clicar no vídeo alterna play/pause.
