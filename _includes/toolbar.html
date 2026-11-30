@@ -25,7 +25,7 @@
   <span class="ns-mi"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>F</u>avoritos</button><div class="win-menu" role="menu" hidden>
     <a role="menuitem" href="{{ '/favoritos/' | relative_url }}">Organizar favoritos…</a>
     <hr>
-    {% for g in site.data.bookmarks %}{% for l in g.links %}{% assign c = l.url | slice: 0 %}{% if c == '/' %}<a role="menuitem" href="{{ l.url | relative_url }}" data-frame="{{ l.title }}">{{ l.title }}</a>{% endif %}{% endfor %}{% endfor %}
+    {% include bookmarks-menu.html groups=site.data.bookmarks %}
   </div></span>
   <span class="ns-mi"><button type="button" aria-haspopup="menu" aria-expanded="false"><u>A</u>juda</button><div class="win-menu" role="menu" hidden>
     <button role="menuitem" type="button" data-open="help">Tópicos da Ajuda</button>
@@ -44,9 +44,16 @@
   <button class="ns-btn" type="button" data-cmd="stop"><img src="{{ ns }}stop.png" alt=""><span>Parar</span></button>
   <span class="throbber" role="img" aria-label="Netscape"></span>
 </nav>
-<nav class="ns-bar ns-personal" aria-label="Seções">
+{% comment %}"Favoritos ▾" fica fora do .ns-personal-scroll: dentro do overflow-x o dropdown seria cortado (como o botão Bookmarks do NS4, no começo da barra).{% endcomment %}
+<nav class="ns-bar ns-personal" aria-label="Seções e favoritos">
+  <span class="ns-mi ns-mi-hot ns-mi-bm"><button class="ns-mini" type="button" aria-haspopup="menu" aria-expanded="false"><img src="{{ '/assets/icons/directory_favorites-4.png' | relative_url }}" alt="" width="16" height="16">Favoritos</button><div class="win-menu" role="menu" hidden>
+    <a role="menuitem" href="{{ '/favoritos/' | relative_url }}">Organizar favoritos…</a>
+    <hr>
+    {% include bookmarks-menu.html groups=site.data.bookmarks %}
+  </div></span>
+  <div class="ns-personal-scroll">
   {% for s in site.data.sections %}<a class="ns-mini" href="{{ '/' | append: s.key | append: '/' | relative_url }}"><svg><use href="#i-bm"/></svg>{{ s.name }}</a>{% endfor %}
   <a class="ns-mini" href="{{ '/arquivo/' | relative_url }}"><svg><use href="#i-bm"/></svg>Arquivo</a>
-  <a class="ns-mini" href="{{ '/favoritos/' | relative_url }}"><svg><use href="#i-bm"/></svg>Favoritos</a>
   <a class="ns-mini" href="{{ '/sobre/' | relative_url }}" data-open="help"><svg><use href="#i-bm"/></svg>Sobre</a>
+  </div>
 </nav>

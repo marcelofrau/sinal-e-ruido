@@ -198,9 +198,15 @@
     if (e.clientX > r.right - 16 && e.clientY > r.bottom - 16) pin(browser);
   });
 
+  function closeSub(li) {
+    li.classList.remove("is-open");
+    li.firstElementChild.setAttribute("aria-expanded", "false");
+  }
+
   function closeMenus(except) {
     doc.querySelectorAll(".win-menu:not([hidden])").forEach(m => { if (m !== except) m.hidden = true; });
     doc.querySelectorAll(".ns-mi > [aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false"));
+    doc.querySelectorAll(".wm-sub.is-open").forEach(closeSub);
     if (except !== startMenu) {
       startMenu.hidden = true;
       closeSubs();
@@ -347,7 +353,8 @@
     Object.assign(f, { src: src.href, title: b.dataset.title, allowFullscreen: true, className: b.dataset.playerClass || "player-frame" });
     f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
     const player = b.closest(".player");
-    player?.classList.add("is-loaded", "is-playing"); // autoplay=1; no YouTube o estado real chega pelo postMessage abaixo
+    player?.classList.add("is-loaded");
+    if (!yt) player?.classList.add("is-playing"); // Vimeo/web não avisam; no YouTube quem liga é o postMessage abaixo
     // "listening" faz o player do YouTube mandar infoDelivery com o playerState, sem carregar a IFrame API
     if (yt) f.addEventListener("load", () => f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), src.origin));
     b.replaceWith(f);
@@ -356,10 +363,18 @@
     if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || typeof e.data !== "string") return;
     let d;
     try { d = JSON.parse(e.data); } catch { return; }
-    const st = d.event === "onStateChange" ? d.info : d.info?.playerState;
-    if (typeof st !== "number") return;
+    if (d.event !== "infoDelivery" && d.event !== "onStateChange") return; // o initialDelivery traz o -1 de antes do autoplay
     const f = [...doc.querySelectorAll(".player > iframe")].find(x => x.contentWindow === e.source);
-    f?.parentElement.classList.toggle("is-playing", st === 1 || st === 3); // 1 tocando, 3 carregando
+    if (!f) return;
+    const p = f.parentElement, st = d.event === "onStateChange" ? d.info : d.info?.playerState, t = d.info?.currentTime;
+    // Medido no site: o playerState 1 nunca chega; o confiável é o currentTime andando (~4x/s enquanto toca).
+    if (typeof t === "number" && t !== f._t) {
+      f._t = t;
+      p.classList.add("is-playing");
+      clearTimeout(f._idle);
+      f._idle = setTimeout(() => p.classList.remove("is-playing"), 1500); // parou de andar: pausado ou travado
+    }
+    if (st === 0 || st === 2) { clearTimeout(f._idle); p.classList.remove("is-playing"); } // 0 fim, 2 pausa
   });
 
   // Player local: os botões da barra controlam o <video> (sem controles nativos); clicar no vídeo alterna play/pause.
@@ -820,18 +835,28 @@
     btn.nextElementSibling.hidden = false;
     btn.setAttribute("aria-expanded", "true");
   };
-  for (const menubar of doc.querySelectorAll(".ns-menubar, .site-nav")) {
+  for (const menubar of doc.querySelectorAll(".ns-menubar, .site-nav, .ns-personal")) {
     menubar.addEventListener("click", e => {
       const b = e.target.closest(".ns-mi > button");
-      if (b) {
+      const sub = e.target.closest(".wm-sub > button");
+      if (sub) { // pasta: abre/fecha a subpasta (no toque não existe hover); fecha as irmãs
+        const li = sub.parentElement, open = !li.classList.contains("is-open");
+        li.parentElement.querySelectorAll(":scope > .wm-sub.is-open").forEach(closeSub);
+        li.classList.toggle("is-open", open);
+        sub.setAttribute("aria-expanded", String(open));
+      } else if (b) {
         e.stopPropagation(); // senão o handler global fecha o menu na hora
         if (b.getAttribute("aria-expanded") === "true") closeMenus(); else openMi(b);
       } else if (e.target.closest("[role=menuitem]")) closeMenus(); // o item ainda chega aos handlers globais (data-open, data-cmd...)
     });
     menubar.addEventListener("pointerover", e => {
-      const b = e.target.closest(".ns-mi > button");
       // só mouse: no toque o pointerover vem antes do click, que fecharia o menu recém-aberto
-      if (e.pointerType === "mouse" && b && b.getAttribute("aria-expanded") !== "true" && menubar.querySelector(".win-menu:not([hidden])")) openMi(b);
+      if (e.pointerType !== "mouse") return;
+      const b = e.target.closest(".ns-mi > button");
+      if (b && b.getAttribute("aria-expanded") !== "true" && menubar.querySelector(":scope > .ns-mi > .win-menu:not([hidden])")) openMi(b);
+      // pasta aberta por clique não fica por cima da que o mouse está apontando agora
+      const s = e.target.closest(".wm-sub");
+      if (s) s.parentElement.querySelectorAll(":scope > .wm-sub.is-open").forEach(x => { if (x !== s) closeSub(x); });
     });
   }
   doc.getElementById("shutdown").addEventListener("click", e => { e.currentTarget.hidden = true; });

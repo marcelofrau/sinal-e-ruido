@@ -7,46 +7,279 @@ noindex: true
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Anfy Lake</title>
-<meta name="description" content="Homenagem ao applet Java AnLake do Fabio Ciucci (anfyteam.com, 1998): o efeito Lago em canvas puro.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anfy Team — a coleção de applets</title>
+<meta name="description" content="Homenagem aos applets Java do Anfy Team (Fabio Ciucci, 1997–2001): lago, água, fogo, plasma, lente, túnel, rotozoom, relevo, estrelas e scroller, refeitos em canvas puro.">
 <style>
-  html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
-  body { display: flex; align-items: center; justify-content: center; }
-  canvas { max-width: 100%; max-height: 100%; }
+  /* página de demo de applet, 1999: fundo preto, molduras cinza, barra de status do Java embaixo de cada uma */
+  html { background: #000; color: #c8c8c8; font: 13px/1.5 Verdana, Tahoma, sans-serif; }
+  body { margin: 0 auto; max-width: 980px; padding: 18px 16px 40px; }
+  h1 { margin: 0; text-align: center; font: bold 28px/1.2 "Arial Black", Arial, sans-serif; letter-spacing: 2px; color: #fff;
+       background: linear-gradient(180deg, #fff 0 45%, #ffcc33 55% 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { margin: 4px 0 2px; text-align: center; color: #9ab; font-size: 12px; }
+  .note { max-width: 640px; margin: 10px auto 22px; padding: 8px 12px; border: 1px dashed #445; color: #a8a8b8; font-size: 12px; text-align: center; }
+  hr { height: 2px; margin: 0 0 22px; border: 0; background: linear-gradient(90deg, transparent, #ffcc33, #ff3366, #33ccff, transparent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 26px 20px; }
+  .applet { margin: 0; scroll-margin-top: 12px; }
+  .ap-frame { position: relative; padding: 2px; background: #c0c0c0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .ap-frame canvas { display: block; width: 100%; height: auto; background: #000; image-rendering: pixelated; touch-action: none; }
+  /* "Loading Java...": cinza com a xícara, até o applet aparecer na tela pela primeira vez */
+  .ap-frame::after { content: "☕ Loading Java..."; position: absolute; inset: 2px; display: grid; place-items: center; background: #c0c0c0; color: #000; font: 11px Tahoma, sans-serif; transition: opacity .3s; }
+  .applet.is-on .ap-frame::after { opacity: 0; pointer-events: none; }
+  .ap-status { margin-top: 2px; padding: 1px 4px; background: #c0c0c0; color: #000; font: 11px Tahoma, sans-serif; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  figcaption { margin-top: 8px; }
+  figcaption b { color: #ffcc33; font-size: 14px; }
+  figcaption small { display: block; color: #8890a0; font-size: 11.5px; }
+  .applet:target .ap-frame { outline: 2px solid #ffcc33; outline-offset: 3px; }
+  footer { margin-top: 34px; text-align: center; color: #667; font-size: 11px; }
+  @media (prefers-reduced-motion: reduce) { .ap-frame::after { transition: none; } }
 </style>
 </head>
 <body>
-<!-- O applet original (anlake.jar, bytecode Java 1.1) não renderiza no CheerpJ 5:
-     AWT pixel-a-pixel quebra. Esta é a homenagem honesta: o efeito que todo mundo
-     lembra, refletindo a imagem do demo original (palio.jpg, arquivado em 2000). -->
-<canvas id="lake"></canvas>
+<h1>ANFY TEAM</h1>
+<p class="sub">a coleção de applets &middot; Fabio Ciucci &middot; 1997&ndash;2001</p>
+<p class="note">Homenagem do Sinal e Ruído. O Java saiu do navegador e os applets originais não rodam mais (o AnLake não renderiza nem no CheerpJ), então estes são os efeitos daquela coleção refeitos em canvas puro, sem uma linha do código original. O Lago usa o <code>palio.jpg</code> do demo de 2000.</p>
+<hr>
+<div class="grid">
+  <figure class="applet" id="lago"><div class="ap-frame"><canvas data-fx="lake" aria-label="Efeito lago: a imagem refletida numa água ondulando"></canvas></div><div class="ap-status">Applet AnLake started.</div><figcaption><b>Lago</b> <small>O clássico: a foto refletida numa água que ondula, mais forte perto da borda.</small></figcaption></figure>
+  <figure class="applet" id="agua"><div class="ap-frame"><canvas data-fx="water" aria-label="Efeito água: ondas que refratam a imagem"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Água</b> <small>Gotas caem sozinhas; passe o mouse (ou o dedo) pra fazer ondas.</small></figcaption></figure>
+  <figure class="applet" id="fogo"><div class="ap-frame"><canvas data-fx="fire" aria-label="Efeito fogo queimando o texto Sinal e Ruído"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Fogo</b> <small>Fogo de paleta, a média dos pixels de baixo esfriando aos poucos, queimando o nome do blog.</small></figcaption></figure>
+  <figure class="applet" id="plasma"><div class="ap-frame"><canvas data-fx="plasma" aria-label="Efeito plasma colorido"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Plasma</b> <small>Quatro senos somados e a paleta girando.</small></figcaption></figure>
+  <figure class="applet" id="lente"><div class="ap-frame"><canvas data-fx="lens" aria-label="Efeito lente de aumento passeando pela imagem"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Lente</b> <small>Uma lupa que passeia sozinha; com o mouse em cima, ela segue o cursor.</small></figcaption></figure>
+  <figure class="applet" id="tunel"><div class="ap-frame"><canvas data-fx="tunnel" aria-label="Efeito túnel com textura xadrez"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Túnel</b> <small>Tabelas de ângulo e distância e uma textura XOR: a viagem infinita.</small></figcaption></figure>
+  <figure class="applet" id="rotozoom"><div class="ap-frame"><canvas data-fx="roto" aria-label="Efeito rotozoom: a imagem ladrilhada girando"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Rotozoom</b> <small>A imagem ladrilhada, girando e chegando perto.</small></figcaption></figure>
+  <figure class="applet" id="relevo"><div class="ap-frame"><canvas data-fx="bump" aria-label="Efeito relevo: uma luz passando sobre a imagem"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Relevo</b> <small>Bump mapping: o brilho da foto vira relevo e uma luz passa por cima. Segue o mouse.</small></figcaption></figure>
+  <figure class="applet" id="estrelas"><div class="ap-frame"><canvas data-fx="stars" aria-label="Campo de estrelas em 3D"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Estrelas</b> <small>O campo de estrelas de toda intro que se preze.</small></figcaption></figure>
+  <figure class="applet" id="scroller"><div class="ap-frame"><canvas data-fx="scroller" aria-label="Texto ondulando sobre barras de cobre"></canvas></div><div class="ap-status">Applet started.</div><figcaption><b>Scroller</b> <small>Texto em onda de seno sobre barras de cobre, como nas cracktros.</small></figcaption></figure>
+</div>
+<footer>Anfy Team &copy; Fabio Ciucci &middot; efeitos recriados para o Sinal e Ruído &middot; feito pra ver no Netscape</footer>
 <script>
 (() => {
+  "use strict";
+  const W = 200, H = 150; // resolução de applet; o CSS amplia com pixels visíveis
+  const IMG = "{{ '/assets/java/palio.jpg' | relative_url }}";
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const rgb = (r, g, b) => 0xff000000 | (b << 16) | (g << 8) | r; // Uint32 little-endian: ABGR
+
+  // buffer de pixels WxH ligado ao canvas
+  const pixels = cv => {
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d"), id = ctx.createImageData(W, H);
+    return { buf: new Uint32Array(id.data.buffer), put: () => ctx.putImageData(id, 0, 0) };
+  };
+  // a imagem redimensionada como textura (Uint32 por pixel)
+  const texture = (img, w = W, h = H) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
+    return new Uint32Array(x.getImageData(0, 0, w, h).data.buffer);
+  };
+  // posição do ponteiro em pixels do buffer (null quando sai)
+  const pointer = cv => {
+    const p = { x: null, y: null };
+    cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); p.x = (e.clientX - r.left) / r.width * cv.width | 0; p.y = (e.clientY - r.top) / r.height * cv.height | 0; });
+    cv.addEventListener("pointerleave", () => { p.x = p.y = null; });
+    return p;
+  };
+
+  // cada efeito recebe o canvas e a imagem e devolve frame(t), t em segundos
+  const FX = {
+    lake(cv, img) { // reflexo com ondulação crescente para baixo (o AnLake)
+      const w = 320, h = Math.round(320 * img.height / img.width);
+      cv.width = w; cv.height = h * 2;
+      const ctx = cv.getContext("2d");
+      cv.style.imageRendering = "auto";
+      const shade = ctx.createLinearGradient(0, h, 0, h * 2);
+      shade.addColorStop(0, "rgba(0,0,32,0)"); shade.addColorStop(1, "rgba(0,0,32,.45)");
+      return t => {
+        ctx.drawImage(img, 0, 0, w, h);
+        for (let y = 0; y < h; y++) {
+          const p = y / h, off = Math.sin(t * 3.6 + y * 0.18) * (1 + 6 * p);
+          ctx.drawImage(img, 0, (h - 1 - y) * img.height / h, img.width, img.height / h, off, h + y, w, 1);
+        }
+        ctx.fillStyle = shade; ctx.fillRect(0, h, w, h);
+      };
+    },
+    water(cv, img) { // dois buffers de altura; a diferença entre vizinhos desloca a amostra da imagem
+      const { buf, put } = pixels(cv), src = texture(img), p = pointer(cv);
+      let a = new Int16Array(W * H), b = new Int16Array(W * H);
+      // teto na altura: Int16 estoura (e vira lixo na tela) se a energia acumular
+      const drop = (x, y, s) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (xx > 0 && xx < W - 1 && yy > 0 && yy < H - 1) a[yy * W + xx] = Math.min(a[yy * W + xx] + s, 3000); } };
+      let lx = null, ly = null;
+      return () => {
+        if (Math.random() < 0.05) drop(2 + Math.random() * (W - 4) | 0, 2 + Math.random() * (H - 4) | 0, 500);
+        if (p.x !== null && (p.x !== lx || p.y !== ly)) drop(p.x, p.y, 220); // só quando o mouse anda
+        lx = p.x; ly = p.y;
+        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+          const i = y * W + x;
+          let v = ((a[i - 1] + a[i + 1] + a[i - W] + a[i + W]) >> 1) - b[i];
+          b[i] = v - (v >> 5); // amortece
+        }
+        [a, b] = [b, a];
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          const dx = x > 0 && x < W - 1 ? a[i - 1] - a[i + 1] : 0, dy = y > 0 && y < H - 1 ? a[i - W] - a[i + W] : 0;
+          buf[i] = src[clamp(y + (dy >> 4), 0, H - 1) * W + clamp(x + (dx >> 4), 0, W - 1)];
+        }
+        put();
+      };
+    },
+    fire(cv) { // cada pixel é a média dos de baixo, esfriando; o texto é uma fonte de calor
+      const { buf, put } = pixels(cv), f = new Uint8Array(W * (H + 2)), pal = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) pal[i] = rgb(clamp(i * 3, 0, 255), clamp((i - 64) * 3, 0, 255), clamp((i - 160) * 4, 0, 255));
+      const mc = document.createElement("canvas"); mc.width = W; mc.height = H;
+      const mx = mc.getContext("2d"); mx.fillStyle = "#fff"; mx.font = "bold 26px Arial Black, Arial, sans-serif"; mx.textAlign = "center";
+      mx.fillText("SINAL E", W / 2, H / 2 - 4); mx.fillText("RUÍDO", W / 2, H / 2 + 26);
+      const md = mx.getImageData(0, 0, W, H).data, hot = [];
+      for (let i = 0; i < W * H; i++) if (md[i * 4 + 3] > 128) hot.push(i);
+      return () => {
+        for (let x = 0; x < W; x++) { f[H * W + x] = Math.random() * 255; f[(H + 1) * W + x] = Math.random() * 255; }
+        for (const i of hot) if (Math.random() < 0.35) f[i] = 200 + Math.random() * 55;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = y * W + x, l = x > 0 ? i + W - 1 : i + W, r = x < W - 1 ? i + W + 1 : i + W;
+          f[i] = Math.max(0, ((f[i + W] + f[l] + f[r] + f[i + 2 * W]) >> 2) - 1);
+          buf[i] = pal[f[i]];
+        }
+        put();
+      };
+    },
+    plasma(cv) {
+      const { buf, put } = pixels(cv), pal = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) pal[i] = rgb(128 + 127 * Math.sin(Math.PI * i / 32) | 0, 128 + 127 * Math.sin(Math.PI * i / 64) | 0, 128 + 127 * Math.sin(Math.PI * i / 128) | 0);
+      return t => {
+        let k = 0;
+        const sh = t * 60 | 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const v = Math.sin(x * 0.06 + t) + Math.sin(y * 0.05 + t * 0.7) + Math.sin((x + y) * 0.04 + t * 1.3) + Math.sin(Math.hypot(x - W / 2, y - H / 2) * 0.08 - t * 2);
+          buf[k++] = pal[((v + 4) * 32 + sh) & 255];
+        }
+        put();
+      };
+    },
+    lens(cv, img) { // dentro do círculo a amostra se aproxima do centro: aumento de ~2x no meio, 1x na borda
+      const { buf, put } = pixels(cv), src = texture(img), p = pointer(cv), R = 34;
+      return t => {
+        buf.set(src);
+        const cx = p.x ?? W / 2 + Math.sin(t * 0.9) * (W / 2 - R), cy = p.y ?? H / 2 + Math.sin(t * 1.3) * (H / 2 - R);
+        for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+          const d2 = dx * dx + dy * dy, x = cx + dx | 0, y = cy + dy | 0;
+          if (d2 >= R * R || x < 0 || x >= W || y < 0 || y >= H) continue;
+          const k = 0.5 + 0.5 * d2 / (R * R);
+          buf[y * W + x] = src[clamp(cy + dy * k | 0, 0, H - 1) * W + clamp(cx + dx * k | 0, 0, W - 1)];
+        }
+        put();
+      };
+    },
+    tunnel(cv) { // tabelas em 2W x 2H; a janela WxH passeia por elas e o centro do túnel parece se mexer
+      const { buf, put } = pixels(cv), TS = 128, T = new Uint32Array(TS * TS), TW = W * 2, TH = H * 2;
+      for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const c = (x ^ y) & 0xff; T[y * TS + x] = rgb(c >> 1, c, 255 - (c >> 1)); }
+      const D = new Uint16Array(TW * TH), A = new Uint16Array(TW * TH), S = new Uint8Array(TW * TH);
+      for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+        const dx = x - W, dy = y - H, d = Math.hypot(dx, dy) || 1, i = y * TW + x;
+        D[i] = (32 * TS / d) % TS; A[i] = (TS * (Math.atan2(dy, dx) / Math.PI + 1) / 2) % TS; S[i] = clamp(d * 2.2, 0, 255);
+      }
+      return t => {
+        const ox = W / 2 + Math.sin(t * 0.8) * W / 2 | 0, oy = H / 2 + Math.sin(t * 1.1) * H / 2 | 0, du = t * 50 | 0, dv = t * 14 | 0;
+        let k = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = (y + oy) * TW + x + ox, c = T[((A[i] + dv) & (TS - 1)) * TS + ((D[i] + du) & (TS - 1))], s = S[i];
+          buf[k++] = rgb(((c & 0xff) * s) >> 8, (((c >> 8) & 0xff) * s) >> 8, (((c >> 16) & 0xff) * s) >> 8);
+        }
+        put();
+      };
+    },
+    roto(cv, img) { // textura 128x128 (potência de 2: o & faz o ladrilho, inclusive em coordenada negativa)
+      const { buf, put } = pixels(cv), TS = 128, src = texture(img, TS, TS);
+      return t => {
+        const a = t * 0.6, z = 0.55 + 0.4 * Math.sin(t * 0.8), ca = Math.cos(a) * z, sa = Math.sin(a) * z;
+        let k = 0;
+        for (let y = 0; y < H; y++) {
+          let u = (-W / 2) * ca - (y - H / 2) * sa + t * 30, v = (-W / 2) * sa + (y - H / 2) * ca;
+          for (let x = 0; x < W; x++, u += ca, v += sa) buf[k++] = src[((v | 0) & (TS - 1)) * TS + ((u | 0) & (TS - 1))];
+        }
+        put();
+      };
+    },
+    bump(cv, img) { // normal = gradiente do brilho; a luz é um mapa radial consultado pela posição + normal
+      const { buf, put } = pixels(cv), src = texture(img), p = pointer(cv), L = new Uint8Array(W * H), E = new Uint8Array(256 * 256);
+      for (let i = 0; i < W * H; i++) { const c = src[i]; L[i] = ((c & 0xff) * 3 + ((c >> 8) & 0xff) * 6 + ((c >> 16) & 0xff)) / 10; }
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const d = Math.hypot(x - 128, y - 128) / 128; E[y * 256 + x] = 255 * Math.max(0, 1 - d) ** 1.6; }
+      return t => {
+        const lx = p.x ?? W / 2 + Math.cos(t * 0.9) * W * 0.4, ly = p.y ?? H / 2 + Math.sin(t * 1.4) * H * 0.4;
+        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+          const i = y * W + x, nx = L[i + 1] - L[i - 1], ny = L[i + W] - L[i - W];
+          const e = E[clamp(y - ly + ny + 128 | 0, 0, 255) * 256 + clamp(x - lx + nx + 128 | 0, 0, 255)], c = src[i];
+          buf[i] = rgb(clamp(((c & 0xff) * e >> 7) + (e >> 3), 0, 255), clamp((((c >> 8) & 0xff) * e >> 7) + (e >> 3), 0, 255), clamp((((c >> 16) & 0xff) * e >> 7) + (e >> 3), 0, 255));
+        }
+        put();
+      };
+    },
+    stars(cv) {
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d"), N = 260, s = [];
+      const reset = (o, far) => { o.x = (Math.random() - 0.5) * W * 2; o.y = (Math.random() - 0.5) * H * 2; o.z = far ? 1 : Math.random(); return o; };
+      for (let i = 0; i < N; i++) s.push(reset({}, false));
+      let last = 0;
+      return t => {
+        const dt = Math.min(0.05, t - last || 0); last = t;
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+        for (const o of s) {
+          o.z -= dt * 0.35;
+          if (o.z <= 0.02) reset(o, true);
+          const x = W / 2 + o.x / o.z * 0.5, y = H / 2 + o.y / o.z * 0.5;
+          if (x < 0 || x >= W || y < 0 || y >= H) { reset(o, true); continue; }
+          const b = 255 * (1 - o.z) | 0, sz = o.z < 0.3 ? 2 : 1;
+          ctx.fillStyle = `rgb(${b},${b},${Math.min(255, b + 40)})`; ctx.fillRect(x | 0, y | 0, sz, sz);
+        }
+      };
+    },
+    scroller(cv) { // cada letra numa onda de seno, com a cor andando; barras de cobre atrás
+      cv.width = W * 2; cv.height = H * 2;
+      const ctx = cv.getContext("2d"), CW = 22;
+      cv.style.imageRendering = "auto";
+      const text = "      SINAL E RUIDO APRESENTA ... UMA HOMENAGEM AO ANFY TEAM ... SAUDACOES A TODOS QUE PERDERAM HORAS DE MODEM ESPERANDO O APPLET CARREGAR ... ";
+      ctx.font = "bold 28px 'Arial Black', Arial, sans-serif"; ctx.textBaseline = "middle";
+      return t => {
+        const w = cv.width, h = cv.height;
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 3; k++) { // barras de cobre
+          const y = h / 2 + Math.sin(t * 1.6 + k * 2.1) * h * 0.32, g = ctx.createLinearGradient(0, y - 12, 0, y + 12), hue = 200 + k * 60;
+          g.addColorStop(0, `hsla(${hue},90%,10%,0)`); g.addColorStop(0.5, `hsl(${hue},90%,62%)`); g.addColorStop(1, `hsla(${hue},90%,10%,0)`);
+          ctx.fillStyle = g; ctx.fillRect(0, y - 12, w, 24);
+        }
+        const total = text.length * CW, start = -(t * 90 % total);
+        for (let i = 0; i < text.length; i++) {
+          const x = start + i * CW;
+          if (x < -CW || x > w) continue;
+          const y = h / 2 + Math.sin(x * 0.018 + t * 3) * h * 0.28;
+          ctx.fillStyle = `hsl(${(x * 0.6 + t * 120) % 360},100%,65%)`;
+          ctx.fillText(text[i], x, y);
+        }
+      };
+    },
+  };
+
+  // Liga cada efeito; só anima o que está visível (applet fora da tela não gasta CPU).
   const img = new Image();
   img.onload = () => {
-    const canvas = document.getElementById("lake");
-    const w = img.width, h = img.height;
-    canvas.width = w;
-    canvas.height = h * 2;
-    const ctx = canvas.getContext("2d");
-    const shade = ctx.createLinearGradient(0, h, 0, h * 2);
-    shade.addColorStop(0, "rgba(0,0,32,0)");
-    shade.addColorStop(1, "rgba(0,0,32,.45)");
-    let t = 0;
-    (function frame() {
-      t += 0.06;
-      ctx.drawImage(img, 0, 0);
-      for (let y = 0; y < h; y++) {
-        const p = y / h;
-        const off = Math.sin(t + y * 0.09) * (1.5 + 9 * p);
-        ctx.drawImage(img, 0, y, w, 1, off, h + y, w, 1);
+    const made = new Map(), live = new Set(); // made: criado uma vez só; live: visível agora
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) { live.delete(e.target); return; }
+      if (!made.has(e.target)) {
+        made.set(e.target, FX[e.target.dataset.fx](e.target, img));
+        setTimeout(() => e.target.closest(".applet").classList.add("is-on"), 600); // um instante de "Loading Java..."
       }
-      ctx.fillStyle = shade;
-      ctx.fillRect(0, h, w, h);
-      requestAnimationFrame(frame);
-    })();
+      live.add(e.target);
+    }));
+    document.querySelectorAll("canvas[data-fx]").forEach(c => io.observe(c));
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t0 = performance.now();
+    (function tick(now) {
+      const t = still ? 2 : (now - t0) / 1000; // com movimento reduzido: um quadro parado de cada efeito
+      live.forEach(c => made.get(c)(t));
+      requestAnimationFrame(tick);
+    })(t0);
   };
-  img.src = "{{ '/assets/java/palio.jpg' | relative_url }}";
+  img.src = IMG;
 })();
 </script>
 </body>

@@ -157,6 +157,23 @@ button { font: inherit; color: inherit; }
 .win-menu a:hover, .win-menu a:focus { background: var(--navy); color: #fff; outline: none; }
 .win-menu a .fa { width: 13px; height: 13px; flex: none; margin-left: -6px; }
 .win-menu a:hover .fa, .win-menu a:focus .fa { color: #fff !important; }
+/* pastas de favoritos em cascata (_includes/bookmarks-menu.html); hover no mouse, .is-open no toque/clique */
+.wm-sub { position: relative; }
+.wm-sub > button { justify-content: flex-start; gap: 8px; padding-left: 12px; }
+.wm-sub > button::after { content: "▸"; margin-left: auto; padding-left: 16px; }
+.wm-sub img, .wm-sub a > svg { width: 16px; height: 16px; flex: none; }
+.wm-sub a { padding-left: 12px; }
+.wm-sub > .win-menu { display: none; top: -3px; left: calc(100% - 3px); min-width: 210px; }
+.wm-sub.is-open > .win-menu { display: block; }
+.wm-sub.is-open > button { background: var(--navy); color: #fff; }
+@media (hover: hover) {
+  .wm-sub:hover > .win-menu, .wm-sub:focus-within > .win-menu { display: block; }
+  .wm-sub:hover > button { background: var(--navy); color: #fff; }
+}
+/* tela estreita: a cascata não cabe à direita, a subpasta abre embaixo, recuada */
+@media (max-width: 640px) {
+  .wm-sub > .win-menu { position: static; min-width: 0; margin-left: 14px; border: 0; border-left: 1px dotted #000; box-shadow: none; }
+}
 .ns-bar {
   flex: none; position: relative; display: flex; align-items: center; gap: 2px;
   padding: 2px 4px; border-bottom: 1px solid var(--shadow); box-shadow: 0 1px var(--hi);
@@ -185,7 +202,12 @@ button { font: inherit; color: inherit; }
 .ns-mini:visited { color: #000; }
 .ns-mini svg { width: 16px; height: 16px; }
 .ns-mini:hover { border-color: var(--hi) var(--shadow) var(--shadow) var(--hi); }
-.ns-personal { overflow-x: auto; scrollbar-width: none; }
+/* só os links rolam de lado; o "Favoritos ▾" fica fora pra o dropdown não ser cortado pelo overflow */
+.ns-personal-scroll { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ns-mi-bm { flex: none; margin-right: 4px; padding-right: 6px; border-right: 1px solid var(--shadow); box-shadow: 1px 0 var(--hi); }
+.ns-mi-bm > button { font-weight: bold; }
+.ns-mi-bm > .win-menu { top: calc(100% + 2px); }
+.ns-mi-bm img { width: 16px; height: 16px; }
 .ns-content { flex: 1; min-height: 0; overflow: auto; margin: 2px; background: var(--paper); box-shadow: var(--sunken); container-type: inline-size; }
 .ns-status { flex: none; display: flex; gap: 2px; padding-top: 2px; }
 .panel { display: flex; align-items: center; gap: 2px; padding: 2px 4px; min-height: 20px; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--shadow); }

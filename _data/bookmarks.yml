@@ -1,19 +1,24 @@
-# Favoritos: compilado de links. Só adicionar entradas — a página /favoritos/ monta sozinha.
-# Novo grupo: copie um bloco "- group:". "desc" é opcional.
+# Favoritos: compilado de links. Só adicionar entradas — a página /favoritos/ e os menus (barra de menus e
+# Personal Toolbar) montam sozinhos. Novo grupo: copie um bloco "- group:". "desc" é opcional.
+# Subpasta: "groups:" dentro do grupo, com o mesmo formato (pode aninhar). Nos menus, pastas vêm antes dos links.
 - group: Meus projetos
-  links:
+  groups:
+  - group: Emulação e games
+    links:
     - title: Três por Dez
       url: https://trespordez.pages.dev
       desc: "Reviews, emulação, consoles, modding e retrogaming."
     - title: XB Homebrew Vault
       url: https://github.com/marcelofrau/xb-homebrew-vault
       desc: "Gerenciador desktop de homebrew pra Xbox Dev Mode: emuladores e apps do Emulation Revival."
-    - title: Open Burning Suite
-      url: https://openburningsuite.pages.dev/
-      desc: "Gravação de disco open-source pra Windows, Linux e macOS."
     - title: gopher64
       url: https://gopher64.com
       desc: "Emulador de Nintendo 64 focado em compatibilidade, em Rust."
+  - group: Ferramentas
+    links:
+    - title: Open Burning Suite
+      url: https://openburningsuite.pages.dev/
+      desc: "Gravação de disco open-source pra Windows, Linux e macOS."
     - title: pinacoteca
       url: https://github.com/marcelofrau/pinacoteca
       desc: "Reimplementação limpa do Picasa: visualização e organização de fotos."
@@ -50,24 +55,50 @@
       url: https://github.com/marcelofrau/retrogame-modding
       desc: "Documentação e diagramas de modding retrô."
 - group: Ressurreições
+  groups:
+  - group: Anfy Team (applets Java)
+    links:
+    - title: A coleção inteira
+      url: /anfy/
+      desc: "Homenagem aos applets Java do Anfy Team (Fabio Ciucci, 1997–2001): os efeitos refeitos em canvas puro."
+    - title: Lago (AnLake, 1998)
+      url: /anfy/#lago
+      desc: "O reflexo ondulando, sobre o palio.jpg do demo original."
+    - title: Água
+      url: /anfy/#agua
+      desc: "Ondas que refratam a imagem; passe o mouse."
+    - title: Fogo
+      url: /anfy/#fogo
+      desc: "Fogo de paleta queimando o nome do blog."
+    - title: Plasma
+      url: /anfy/#plasma
+      desc: "Soma de senos com a paleta girando."
+    - title: Lente
+      url: /anfy/#lente
+      desc: "Lupa que passeia pela imagem; segue o mouse."
+    - title: Túnel
+      url: /anfy/#tunel
+      desc: "Túnel de textura por tabela de ângulo e distância."
+    - title: Rotozoom
+      url: /anfy/#rotozoom
+      desc: "A imagem ladrilhada girando e dando zoom."
+    - title: Relevo
+      url: /anfy/#relevo
+      desc: "Bump mapping: uma luz passando sobre a imagem."
+    - title: Estrelas
+      url: /anfy/#estrelas
+      desc: "Campo de estrelas em 3D."
+    - title: Scroller
+      url: /anfy/#scroller
+      desc: "Texto ondulando sobre barras de cobre."
   links:
     - title: eye4u (2002)
       url: /eye4u/
       desc: "O lendário site alemão de Flash rodando o SWF original de 2002 (via Wayback) no Ruffle."
-    - title: Anfy Lake (1998)
-      url: /anfy/
-      desc: "Homenagem ao applet Java do Fabio Ciucci: o efeito Lago do demo original, em canvas puro."
 - group: Arquivo da web
-  links:
-    - title: Space Jam (1996)
-      url: https://www.spacejam.com/1996/
-      desc: "O site oficial do filme de 1996, preservado pela Warner com os frames, GIFs e piadas originais."
-    - title: Emulatronia
-      url: https://web.archive.org/web/20000229042224/http://www.emulatronia.com:80/
-      desc: "Portal espanhol de emulação dos anos 90/2000: notícias, emuladores e ROMs. (Wayback)"
-    - title: StarMedia
-      url: https://web.archive.org/web/20001018112305/http://www1.starmedia.com/
-      desc: "Portal latino-americano de buscas, chat e e-mail, no auge da bolha. (Wayback)"
+  groups:
+  - group: Portais brasileiros
+    links:
     - title: Zaz
       url: https://web.archive.org/web/19991115160032/http://zaz.com.br/
       desc: "Portal brasileiro com canais, ZAZ Mail e disco virtual, vendido depois ao UOL. (Wayback)"
@@ -80,17 +111,20 @@
     - title: Cadê?
       url: https://web.archive.org/web/19991118051719/http://cade.com.br/
       desc: "Primeiro buscador brasileiro de grande porte, com diretório de sites por categoria. (Wayback)"
-- group: Web antiga viva
   links:
-    - title: The Old Net
-      url: https://theoldnet.com
-      desc: "Navegador-proxy que abre páginas arquivadas como se você estivesse num computador antigo."
-    - title: OldWeb.Today
-      url: https://oldweb.today
-      desc: "Abre páginas do Wayback dentro de navegadores antigos de verdade, como Mosaic e Netscape."
-    - title: Windows93
-      url: https://windows93.net
-      desc: "Sistema operacional fictício de 1993, com desktop, janelas e programas-brincadeira."
+    - title: Space Jam (1996)
+      url: https://www.spacejam.com/1996/
+      desc: "O site oficial do filme de 1996, preservado pela Warner com os frames, GIFs e piadas originais."
+    - title: Emulatronia
+      url: https://web.archive.org/web/20000229042224/http://www.emulatronia.com:80/
+      desc: "Portal espanhol de emulação dos anos 90/2000: notícias, emuladores e ROMs. (Wayback)"
+    - title: StarMedia
+      url: https://web.archive.org/web/20001018112305/http://www1.starmedia.com/
+      desc: "Portal latino-americano de buscas, chat e e-mail, no auge da bolha. (Wayback)"
+- group: Web antiga viva
+  groups:
+  - group: GeoCities
+    links:
     - title: Cameron's World
       url: https://www.cameronsworld.net
       desc: "Colagem de textos e GIFs garimpados de páginas pessoais da GeoCities."
@@ -103,6 +137,19 @@
     - title: Geocities Gallery
       url: https://geocities.restorativland.org
       desc: "Galeria de sites da GeoCities restaurados e organizados por bairro."
+    - title: Neocities
+      url: https://neocities.org
+      desc: "Hospedagem gratuita que mantém viva a estética de páginas pessoais da GeoCities."
+  links:
+    - title: The Old Net
+      url: https://theoldnet.com
+      desc: "Navegador-proxy que abre páginas arquivadas como se você estivesse num computador antigo."
+    - title: OldWeb.Today
+      url: https://oldweb.today
+      desc: "Abre páginas do Wayback dentro de navegadores antigos de verdade, como Mosaic e Netscape."
+    - title: Windows93
+      url: https://windows93.net
+      desc: "Sistema operacional fictício de 1993, com desktop, janelas e programas-brincadeira."
     - title: Wiby
       url: https://wiby.me
       desc: "Buscador que só indexa páginas leves no estilo da web clássica, com botão Surprise me."
@@ -112,9 +159,6 @@
     - title: 88x31 GIF Collection
       url: https://cyber.dabamos.de/88x31/
       desc: "Acervo de botões 88x31, os selos de site parceiro que todo site caseiro tinha."
-    - title: Neocities
-      url: https://neocities.org
-      desc: "Hospedagem gratuita que mantém viva a estética de páginas pessoais da GeoCities."
     - title: Web Design Museum
       url: https://www.webdesignmuseum.org
       desc: "Museu com capturas de sites famosos de cada época, de 1990 até hoje."

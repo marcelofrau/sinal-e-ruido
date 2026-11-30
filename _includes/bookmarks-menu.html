@@ -1,0 +1,12 @@
+{%- comment -%}Pastas de _data/bookmarks.yml como menu em cascata (.wm-sub dentro de .win-menu; abre no desktop.js/CSS).
+Recursivo: subpastas vêm antes dos links, como no Netscape. GitHub abre em aba real (bloqueia frame); o resto no Netscape (data-frame).{%- endcomment -%}
+{%- for g in include.groups -%}
+<div class="wm-sub"><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="{{ '/assets/icons/directory_closed-3.png' | relative_url }}" alt="" width="16" height="16">{{ g.group }}</button><div class="win-menu" role="menu" hidden>
+{%- if g.groups %}{% include bookmarks-menu.html groups=g.groups %}{% if g.links %}<hr>{% endif %}{% endif -%}
+{%- for l in g.links -%}
+{%- if l.url contains 'github.com' -%}<a role="menuitem" href="{{ l.url }}" target="_blank" rel="noopener"{% if l.desc %} title="{{ l.desc | escape }}"{% endif %}>
+{%- else -%}<a role="menuitem" href="{{ l.url | relative_url }}" data-frame="{{ l.title | escape }}"{% if l.desc %} title="{{ l.desc | escape }}"{% endif %}>
+{%- endif -%}<svg aria-hidden="true"><use href="#i-bm"/></svg>{{ l.title }}</a>
+{%- endfor -%}
+</div></div>
+{%- endfor -%}
