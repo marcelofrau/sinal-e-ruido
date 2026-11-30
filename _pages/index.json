@@ -1,5 +1,6 @@
 ---
 permalink: /index.json
+sitemap: false
 ---
 {% assign posts = site.posts | where_exp: 'post', 'post.categories.first != "ruido-branco" and post.categories.first != "mixtape"' %}
 [

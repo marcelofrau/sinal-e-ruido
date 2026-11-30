@@ -1,0 +1,5 @@
+{%- comment -%}Imprime 1 se a página não deve ser indexada: `noindex` no front matter, ou ruído/fragmento sem título (o Jekyll põe o slug titleizado, ex. "Ruido 3011 0950", e o texto é curto demais). Param: p (page ou documento).{%- endcomment -%}
+{%- assign auto = include.p.slug | replace: '-', ' ' | capitalize -%}
+{%- if include.p.noindex -%}1
+{%- elsif include.p.title == auto -%}{%- if include.p.categories contains 'ruido-branco' or include.p.categories contains 'fragmentos' -%}1{%- endif -%}
+{%- endif -%}

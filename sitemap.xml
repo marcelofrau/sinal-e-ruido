@@ -1,0 +1,15 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}Sitemap próprio (substitui o do jekyll-sitemap): fica de fora tudo que é noindex, o /index.json e as páginas de teste.{%- endcomment -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{{ '/' | absolute_url }}</loc></url>
+{%- for d in site.documents %}
+{%- if d.sitemap == false %}{% continue %}{% endif %}
+{%- capture ni %}{% include noindex.html p=d %}{% endcapture %}
+{%- if ni != '' %}{% continue %}{% endif %}
+<url><loc>{{ d.url | absolute_url }}</loc>{% if d.collection == 'posts' %}<lastmod>{{ d.date | date_to_xmlschema }}</lastmod>{% endif %}</url>
+{%- endfor %}
+</urlset>

@@ -10,6 +10,17 @@ permalink: /:year/:month/:title/
 author:
   name: Marcelo Frau
 
+# SEO (jekyll-seo-tag): cartão social padrão (posts com `image:` usam a deles) e Person no JSON-LD da home.
+social:
+  type: Person
+  name: Marcelo Frau
+  links:
+    - https://github.com/marcelofrau
+# Search Console / Bing: descomente e cole o código da meta tag de verificação.
+# webmaster_verifications:
+#   google: CODIGO
+#   bing: CODIGO
+
 # Giscus (GitHub Discussions): os IDs vem das Actions Variables no build (prepare-giscus.mjs).
 giscus:
   enabled: true

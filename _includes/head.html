@@ -1,7 +1,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#008080">
-{% if page.noindex %}<meta name="robots" content="noindex">{% endif %}
+{%- capture ni %}{% include noindex.html p=page %}{% endcapture -%}
+{% if ni != '' %}<meta name="robots" content="noindex, follow">{% endif %}
 <link rel="icon" href="{{ '/assets/icons/world-3.png' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 {% seo %}
+{% feed_meta %}
+{%- unless page.image %}
+<meta property="og:image" content="{{ '/assets/img/og-default.png' | absolute_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{{ '/assets/img/og-default.png' | absolute_url }}">
+{%- endunless %}
