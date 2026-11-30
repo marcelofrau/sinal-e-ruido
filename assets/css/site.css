@@ -418,9 +418,11 @@ button { font: inherit; color: inherit; }
 .fc-body > :not(:first-child) { margin-top: 1.1em; }
 .fc-body figure { margin: 0; }
 .fc-body figure img { display: block; max-width: 100%; height: auto; image-rendering: auto; }
-.fc-body figcaption { margin-top: 6px; color: var(--muted); white-space: normal; }
-/* no Bloco de Notas imagem e vídeo são miniatura (metade da coluna); a imagem amplia no visualizador */
-.fc-body figure, .fc-body .media { max-width: 360px; }
+.fc-body figcaption { margin-top: 6px; color: var(--muted); white-space: normal; text-align: center; }
+/* no Bloco de Notas imagem e vídeo são miniatura (metade da coluna), centralizados; a imagem amplia no visualizador */
+.fc-body figure, .fc-body .media { max-width: 360px; margin-inline: auto; }
+.fc-body figure img { margin-inline: auto; }
+.fc-body .media { text-align: center; } /* o link "Assistir no YouTube" embaixo do player */
 .fc-meta { padding: 3px 4px 1px; text-align: right; }
 
 /* microblog Ruído Branco: entrada curta, hora em pixel, corpo inline */

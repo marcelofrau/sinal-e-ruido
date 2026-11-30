@@ -31,6 +31,10 @@ noindex: true
   figcaption b { color: #ffcc33; font-size: 14px; }
   figcaption small { display: block; color: #8890a0; font-size: 11.5px; }
   .applet:target .ap-frame { outline: 2px solid #ffcc33; outline-offset: 3px; }
+  .motion { margin: -8px auto 18px; text-align: center; color: #ffcc33; font-size: 12px; }
+  .motion[hidden] { display: none; }
+  .motion button { margin-left: 6px; padding: 3px 10px; border: 0; background: #c0c0c0; color: #000; font: 11px Tahoma, sans-serif; cursor: pointer; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .motion button:active { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff; }
   footer { margin-top: 34px; text-align: center; color: #667; font-size: 11px; }
   @media (prefers-reduced-motion: reduce) { .ap-frame::after { transition: none; } }
 </style>
@@ -39,6 +43,7 @@ noindex: true
 <h1>ANFY TEAM</h1>
 <p class="sub">a coleção de applets &middot; Fabio Ciucci &middot; 1997&ndash;2001</p>
 <p class="note">Homenagem do Sinal e Ruído. O Java saiu do navegador e os applets originais não rodam mais (o AnLake não renderiza nem no CheerpJ), então estes são os efeitos daquela coleção refeitos em canvas puro, sem uma linha do código original. O Lago usa o <code>palio.jpg</code> do demo de 2000.</p>
+<p class="motion" hidden>Seu sistema pede menos movimento, então os applets estão parados. <button type="button">▶ Animar mesmo assim</button></p>
 <hr>
 <div class="grid">
   <figure class="applet" id="lago"><div class="ap-frame"><canvas data-fx="lake" aria-label="Efeito lago: a imagem refletida numa água ondulando"></canvas></div><div class="ap-status">Applet AnLake started.</div><figcaption><b>Lago</b> <small>O clássico: a foto refletida numa água que ondula, mais forte perto da borda.</small></figcaption></figure>
@@ -261,23 +266,36 @@ noindex: true
   // Liga cada efeito; só anima o que está visível (applet fora da tela não gasta CPU).
   const img = new Image();
   img.onload = () => {
+    // "Menos movimento" no sistema: tudo começa parado num quadro, com um botão pra animar (a escolha fica salva).
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let still = reduce && localStorage.getItem("sr.anfy.animar") !== "1";
+    const bar = document.querySelector(".motion"), btn = bar.querySelector("button");
+    const label = () => { btn.textContent = still ? "▶ Animar mesmo assim" : "■ Parar a animação"; };
+    bar.hidden = !reduce;
+    label();
+    btn.addEventListener("click", () => { still = !still; localStorage.setItem("sr.anfy.animar", still ? "0" : "1"); label(); });
+
+    let t = 2, last = performance.now(); // t acumulado: parar e voltar continua de onde estava
     const made = new Map(), live = new Set(); // made: criado uma vez só; live: visível agora
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) { live.delete(e.target); return; }
       if (!made.has(e.target)) {
-        made.set(e.target, FX[e.target.dataset.fx](e.target, img));
+        const frame = FX[e.target.dataset.fx](e.target, img);
+        frame(t); // já desenha um quadro, mesmo parado
+        made.set(e.target, frame);
         setTimeout(() => e.target.closest(".applet").classList.add("is-on"), 600); // um instante de "Loading Java..."
       }
       live.add(e.target);
     }));
     document.querySelectorAll("canvas[data-fx]").forEach(c => io.observe(c));
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t0 = performance.now();
     (function tick(now) {
-      const t = still ? 2 : (now - t0) / 1000; // com movimento reduzido: um quadro parado de cada efeito
-      live.forEach(c => made.get(c)(t));
+      if (!still) {
+        t += Math.min(0.1, (now - last) / 1000);
+        live.forEach(c => made.get(c)(t));
+      }
+      last = now;
       requestAnimationFrame(tick);
-    })(t0);
+    })(last);
   };
   img.src = IMG;
 })();
