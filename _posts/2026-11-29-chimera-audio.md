@@ -4,6 +4,9 @@ date: 2026-11-29 11:32:26 +01:00
 categories: [abas-abertas]
 tags: [ia, audio, simuladores, projetos]
 description: "Um sintetizador de voz que não usa amostras: pulmões, pregas vocais e via aérea simulados no navegador."
+image: /assets/img/posts/chimera-audio/capa.jpg
+image_alt: "Cabeça em corte animada do Chimera, mostrando a via aérea simulada enquanto a voz sai."
+image_caption: "Quadro do cover de Beat It feito no Chimera (vídeo do Jonny Crash)."
 ---
 
 Esses dias, estava na web e, rolando pelos scrolls infinitos, me deparei com o vídeo de uma música cantada por uma voz um tanto inusitada: não era robótica, não era metalizada, mas de certa forma estranha. Junto com o áudio, estranho, mostrava uma cabeça "wireframe", com movimentos da boca. A cabeça estava em perfil, como se fosse uma visão de raio-X/ressonância, e mostrava meio que movimentos dos lábios, o que parece ser cordas vocais e toda a movimentação da língua, tudo sincronizado com a música cantada.
