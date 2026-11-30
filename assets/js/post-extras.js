@@ -127,4 +127,86 @@
     maths(root);
   };
   window.snrEnhance(doc);
+
+  // Visualizador de imagens: clique numa imagem de post/fragmento/microblog abre num <dialog> com zoom e arrasto.
+  // Delegado no document, então vale também pra popups e listagens sem precisar do snrEnhance.
+  const ZOOMABLE = ":is(.post-body, .post-hero, .fc-body, .micro-body) img:not(a img, .player img)";
+  let lb;
+  const lightbox = () => {
+    if (lb) return lb;
+    lb = el("dialog", "lb");
+    lb.setAttribute("aria-label", "Visualizador de imagens");
+    lb.innerHTML = '<div class="lb-title"><b class="lb-cap"></b>' +
+      '<button type="button" data-lb="-" aria-label="Diminuir zoom" title="Diminuir (-)">−</button>' +
+      '<button type="button" data-lb="0" aria-label="Ajustar à janela" title="Ajustar (0)">⤢</button>' +
+      '<button type="button" data-lb="+" aria-label="Aumentar zoom" title="Aumentar (+)">+</button>' +
+      '<button type="button" data-lb="x" aria-label="Fechar" title="Fechar (Esc)">×</button></div>' +
+      '<div class="lb-view"><img alt="" draggable="false"></div><p class="lb-foot"><span class="lb-desc"></span><span class="lb-pct"></span></p>';
+    doc.body.append(lb);
+    const view = lb.querySelector(".lb-view"), img = view.querySelector("img"), pct = lb.querySelector(".lb-pct");
+    let z = 1, fit = 1, drag = null, moved = false;
+    // z = 1 é "ajustado à janela"; zoom em volta do ponto (cx, cy) da área visível, pra o que está sob o cursor ficar parado
+    lb.zoom = (nz, cx = view.clientWidth / 2, cy = view.clientHeight / 2) => {
+      const w0 = img.offsetWidth || 1, h0 = img.offsetHeight || 1;
+      const rx = (view.scrollLeft + cx - img.offsetLeft) / w0, ry = (view.scrollTop + cy - img.offsetTop) / h0;
+      fit = Math.min(view.clientWidth / img.naturalWidth, view.clientHeight / img.naturalHeight, 1);
+      z = Math.min(Math.max(nz, 1), 8 / fit); // até 8x o tamanho real
+      img.style.width = img.naturalWidth * fit * z + "px";
+      view.scrollLeft = img.offsetLeft + rx * img.offsetWidth - cx;
+      view.scrollTop = img.offsetTop + ry * img.offsetHeight - cy;
+      view.classList.toggle("is-zoomed", z > 1);
+      pct.textContent = Math.round(fit * z * 100) + "%";
+    };
+    const at = e => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    lb.addEventListener("click", e => {
+      const act = e.target.closest("[data-lb]")?.dataset.lb;
+      if (act === "x" || e.target === lb || (e.target === view && !moved)) lb.close();
+      else if (e.target === img && !moved) lb.zoom(z > 1 ? 1 : 2.5, ...at(e));
+      else if (act === "+") lb.zoom(z * 1.5);
+      else if (act === "-") lb.zoom(z / 1.5);
+      else if (act === "0") lb.zoom(1);
+    });
+    lb.addEventListener("keydown", e => {
+      if (e.key === "+" || e.key === "=") lb.zoom(z * 1.5);
+      else if (e.key === "-") lb.zoom(z / 1.5);
+      else if (e.key === "0") lb.zoom(1);
+    });
+    // fator proporcional ao delta: a roda do mouse (~100 por clique) e o touchpad (deltas pequenos e contínuos) ficam parecidos
+    view.addEventListener("wheel", e => { e.preventDefault(); lb.zoom(z * Math.exp(-e.deltaY * 0.002), ...at(e)); }, { passive: false });
+    view.addEventListener("pointerdown", e => {
+      moved = false;
+      if (z <= 1 || e.button) return;
+      drag = { x: e.clientX, y: e.clientY, l: view.scrollLeft, t: view.scrollTop };
+    });
+    view.addEventListener("pointermove", e => {
+      if (!drag) return;
+      // captura só quando vira arrasto: capturar no pointerdown mandava o click pra .lb-view, que fecha o visualizador
+      if (!moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) {
+        moved = true;
+        view.setPointerCapture(e.pointerId);
+        view.classList.add("is-drag");
+      }
+      if (!moved) return;
+      view.scrollLeft = drag.l - (e.clientX - drag.x);
+      view.scrollTop = drag.t - (e.clientY - drag.y);
+    });
+    const end = () => { drag = null; view.classList.remove("is-drag"); };
+    view.addEventListener("pointerup", end);
+    view.addEventListener("pointercancel", end);
+    addEventListener("resize", () => { if (lb.open) lb.zoom(z); });
+    return lb;
+  };
+  doc.addEventListener("click", (e) => {
+    const src = e.target.closest?.(ZOOMABLE);
+    if (!src) return;
+    const box = lightbox(), img = box.querySelector(".lb-view img");
+    const cap = src.closest("figure")?.querySelector("figcaption")?.textContent.trim() || src.alt;
+    box.querySelector(".lb-cap").textContent = decodeURIComponent(src.currentSrc.split("/").pop().split("?")[0]) + " - Visualizador de imagens";
+    box.querySelector(".lb-desc").textContent = cap || "";
+    img.alt = src.alt;
+    img.style.width = "0px"; // nada de piscar no tamanho real antes de calcular o ajuste
+    img.src = src.currentSrc || src.src;
+    box.showModal();
+    img.decode().then(() => box.zoom(1), () => box.zoom(1));
+  });
 })();

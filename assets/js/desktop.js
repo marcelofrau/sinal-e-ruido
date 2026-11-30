@@ -814,25 +814,26 @@
   });
   doc.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
 
-  // Barra de menus do Netscape: clique abre/fecha; com um menu aberto, passar o mouse troca de menu, como no Windows.
-  const menubar = doc.querySelector(".ns-menubar");
+  // Barra de menus do Netscape e menu da página (.site-nav): clique abre/fecha; com um menu aberto, passar o mouse troca de menu, como no Windows.
   const openMi = btn => {
     closeMenus();
     btn.nextElementSibling.hidden = false;
     btn.setAttribute("aria-expanded", "true");
   };
-  menubar?.addEventListener("click", e => {
-    const b = e.target.closest(".ns-mi > button");
-    if (b) {
-      e.stopPropagation(); // senão o handler global fecha o menu na hora
-      if (b.getAttribute("aria-expanded") === "true") closeMenus(); else openMi(b);
-    } else if (e.target.closest("[role=menuitem]")) closeMenus(); // o item ainda chega aos handlers globais (data-open, data-cmd...)
-  });
-  menubar?.addEventListener("pointerover", e => {
-    const b = e.target.closest(".ns-mi > button");
-    // só mouse: no toque o pointerover vem antes do click, que fecharia o menu recém-aberto
-    if (e.pointerType === "mouse" && b && b.getAttribute("aria-expanded") !== "true" && menubar.querySelector(".win-menu:not([hidden])")) openMi(b);
-  });
+  for (const menubar of doc.querySelectorAll(".ns-menubar, .site-nav")) {
+    menubar.addEventListener("click", e => {
+      const b = e.target.closest(".ns-mi > button");
+      if (b) {
+        e.stopPropagation(); // senão o handler global fecha o menu na hora
+        if (b.getAttribute("aria-expanded") === "true") closeMenus(); else openMi(b);
+      } else if (e.target.closest("[role=menuitem]")) closeMenus(); // o item ainda chega aos handlers globais (data-open, data-cmd...)
+    });
+    menubar.addEventListener("pointerover", e => {
+      const b = e.target.closest(".ns-mi > button");
+      // só mouse: no toque o pointerover vem antes do click, que fecharia o menu recém-aberto
+      if (e.pointerType === "mouse" && b && b.getAttribute("aria-expanded") !== "true" && menubar.querySelector(".win-menu:not([hidden])")) openMi(b);
+    });
+  }
   doc.getElementById("shutdown").addEventListener("click", e => { e.currentTarget.hidden = true; });
 
   // ---------- comandos da toolbar do Netscape ----------

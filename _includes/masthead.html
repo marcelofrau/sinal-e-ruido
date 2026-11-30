@@ -2,3 +2,20 @@
   <a class="mh-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
   <p class="mh-tag">{{ site.tagline }}</p>
 </header>
+{% comment %}Menu da página (estilo portal XP). O dropdown usa o mesmo .ns-mi/.win-menu da barra do Netscape (desktop.js).
+Descrição de cada seção vem do front matter de _pages/<key>.md.{% endcomment %}
+{%- assign secpages = site.collections | where: 'label', 'pages' | first -%}
+{%- assign cur = page.category_key | default: page.categories[0] -%}
+<nav class="site-nav" aria-label="Menu do site">
+  <a class="snav-i" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Início</a>
+  <span class="ns-mi ns-mi-hot{% for s in site.data.sections %}{% if cur == s.key %} is-current{% endif %}{% endfor %}"><button class="snav-i" type="button" aria-haspopup="menu" aria-expanded="false">Seções</button><div class="win-menu snav-drop" role="menu" hidden>
+    {%- for s in site.data.sections -%}
+    {%- assign sp = secpages.docs | where: 'category_key', s.key | first -%}
+    <a role="menuitem" href="{{ '/' | append: s.key | append: '/' | relative_url }}" style="--c: {{ s.color }}"{% if cur == s.key %} aria-current="page"{% endif %}><svg class="fa" aria-hidden="true"><use href="#fa-{{ s.icon }}"/></svg><span><b>{{ s.name }}</b>{% if sp.description %}<small>{{ sp.description }}</small>{% endif %}</span></a>
+    {%- endfor -%}
+  </div></span>
+  <a class="snav-i" href="{{ '/arquivo/' | relative_url }}"{% if page.url == '/arquivo/' %} aria-current="page"{% endif %}>Arquivo</a>
+  <a class="snav-i" href="{{ '/favoritos/' | relative_url }}"{% if page.url == '/favoritos/' %} aria-current="page"{% endif %}>Favoritos</a>
+  <a class="snav-i" href="{{ '/sobre/' | relative_url }}" data-open="help">Sobre</a>
+  <button class="snav-i snav-rnd" type="button" data-random><svg aria-hidden="true"><use href="#i-dice"/></svg>Aleatório</button>
+</nav>
