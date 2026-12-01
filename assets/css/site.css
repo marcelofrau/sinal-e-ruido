@@ -508,11 +508,12 @@ button { font: inherit; color: inherit; }
 .web-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
 .web-hint { flex: none; padding: 3px 8px; border-top: 1px solid var(--hi); font: 10.5px var(--ui); color: var(--muted); }
 
-/* app em janela pelada: titlebar 98 + iframe cheio (Pinball) */
+/* app em janela pelada: titlebar 98 + iframe cheio (Pinball, ScummVM) */
 .app-frame { flex: 1; min-height: 0; display: flex; background: #000; }
-.app-frame .web-frame { flex: 1; }
+.app-frame .web-frame { flex: 1; background: #000; }
 .app-hint { flex-direction: column; }
-.app-hint .web-hint { background: var(--face); }
+.app-hint .web-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--face); }
+.is-drag iframe { pointer-events: none; }
 .app-crop { overflow: hidden; }
 .app-crop .web-frame { flex: none; }
 .win-fixed { resize: none; }

@@ -18,7 +18,8 @@
         - { label: Paciência, icon: game_solitaire-0, open: sol }
         - { label: 3D Pinball, icon: pinball, open: pinball }
         - { label: SkiFree, icon: skifree, open: skifree }
-        - { label: The Curse of Monkey Island, icon: joystick-3, open: scumm }
+        - { label: The Curse of Monkey Island, icon: comi, open: scumm }
+        - { label: Full Throttle, icon: fullthrottle, open: ft }
     - { label: Netscape Navigator, icon: world-3, open: browser }
     - { label: mIRC, icon: mirc, open: mirc }
     - { label: Winamp, icon: winamp, open: winamp }

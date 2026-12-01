@@ -7,7 +7,8 @@
   const ICONS = BASE + "/assets/icons/";
   const V = root.dataset.version ? "?v=" + root.dataset.version : "";
   const JSDOS = "https://v8.js-dos.com/latest/";
-  const SCUMM = "https://scummvm.kuendig.io/scummvm.html#--path=/data/games/comi-win-small-demo-en scumm:comi";
+  const SCUMM_COMI = "https://scummvm.kuendig.io/scummvm.html#--path=/data/games/comi-win-small-demo-en scumm:comi";
+  const SCUMM_FT = "https://scummvm.kuendig.io/scummvm.html#--path=/data/games/ft-dos-demo-en scumm:ft";
   const SCUMM_LIB = "https://scummvm.kuendig.io/games.html";
   const desk = doc.getElementById("desktop");
   const tasks = doc.getElementById("tasks");
@@ -179,14 +180,22 @@
     pin(win);
     const d = desk.getBoundingClientRect();
     const dx = e.clientX - win.offsetLeft, dy = e.clientY - win.offsetTop;
+    root.classList.add("is-drag");
     bar.setPointerCapture(e.pointerId);
     const move = ev => {
       win.style.left = Math.min(Math.max(ev.clientX - dx, 60 - win.offsetWidth), d.width - 60) + "px";
       win.style.top = Math.min(Math.max(ev.clientY - dy, 0), d.height - 24) + "px";
     };
-    const up = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); save(win); };
+    const up = () => { root.classList.remove("is-drag"); bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); bar.removeEventListener("pointercancel", up); save(win); };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", up);
+    bar.addEventListener("pointercancel", up);
+  });
+
+  // clique dentro de iframe cross-origin não dispara pointerdown no documento: foca a janela pelo blur
+  addEventListener("blur", () => {
+    const w = doc.activeElement?.closest?.(".win");
+    if (w && !w.classList.contains("is-active")) focusWin(w);
   });
 
   // redimensionar (resize: both no CSS) -> salva o tamanho
@@ -567,41 +576,50 @@
     });
   }
 
-  // App em janela pelada: titlebar 98 + iframe, sem barra de endereço (Paint, Pinball, SkiFree).
+  // App em janela pelada: titlebar 98 + iframe, sem barra de endereço (Paint, Pinball, SkiFree, ScummVM).
   // crop: recorta um retângulo da página (o Pinball desenha a própria moldura 98 em volta do canvas).
   const apps = new Map(); // url -> janela
   function openAppWin(url, title, icon, o = {}) {
     if (apps.has(url)) return restore(apps.get(url));
     const body = doc.createElement("div");
     body.className = "app-frame";
-    const frame = doc.createElement("iframe");
-    Object.assign(frame, { src: url, className: "web-frame", referrerPolicy: "no-referrer", title });
+    let frame;
+    const mount = () => {
+      const f = doc.createElement("iframe");
+      Object.assign(f, { src: url, className: "web-frame", referrerPolicy: "no-referrer", title, allowFullscreen: true });
+      f.allow = "autoplay; fullscreen; gamepad";
+      if (o.crop || o.noscroll) f.setAttribute("scrolling", "no");
+      if (o.crop) {
+        const c = o.crop;
+        Object.assign(f.style, { width: c.w + 2 * c.x + "px", height: c.h + c.y + 20 + "px", margin: -c.y + "px 0 0 " + -c.x + "px" });
+      }
+      setLoading(true, "Contatando o host: " + new URL(url).host + "...");
+      f.addEventListener("load", () => setLoading(false), { once: true });
+      if (frame) frame.replaceWith(f); else body.prepend(f);
+      frame = f;
+    };
     let w = o.w, h = o.h;
     if (o.crop) {
-      const c = o.crop;
       body.classList.add("app-crop");
-      frame.setAttribute("scrolling", "no");
-      Object.assign(frame.style, { width: c.w + 2 * c.x + "px", height: c.h + c.y + 20 + "px", margin: -c.y + "px 0 0 " + -c.x + "px" });
-      w = c.w + 6; h = c.h + 26; // + borda (3px) e titlebar (20px) da .win
+      w = o.crop.w + 6; h = o.crop.h + 26; // + borda (3px) e titlebar (20px) da .win
     }
-    body.append(frame);
+    mount();
     if (o.hint) {
       body.classList.add("app-hint");
       const hint = doc.createElement("div");
       hint.className = "web-hint";
-      hint.innerHTML = `${o.hint} <a href="${o.hintUrl}" target="_blank" rel="noopener">abrir biblioteca em nova aba</a>`;
+      hint.innerHTML = `<span>${o.hint} <a href="${o.hintUrl}" target="_blank" rel="noopener">abrir biblioteca em nova aba</a></span><button type="button" class="web-back" data-app-reload>&#8635; recarregar</button>`;
+      hint.querySelector("[data-app-reload]").addEventListener("click", mount);
       body.append(hint);
     }
     const win = makeWin({ title, icon, cls: "win-app" + (o.crop ? " win-fixed" : ""), body, w, h });
-    setLoading(true, "Contatando o host: " + new URL(url).host + "...");
-    frame.addEventListener("load", () => setLoading(false), { once: true });
     apps.set(url, win);
     win._onclose = () => apps.delete(url);
     return win;
   }
 
   // ---------- Executar... (Iniciar > Executar) ----------
-  const RUN = { notepad: "notepad", wordpad: "wordpad", write: "wordpad", calc: "calc", calculadora: "calc", sol: "sol", solitaire: "sol", paciencia: "sol", mspaint: "paint", paint: "paint", pbrush: "paint", winamp: "winamp", mirc: "mirc", winmine: "mines", minas: "mines", fortune: "fortune", biscoito: "fortune", pinball: "pinball", skifree: "skifree", ski: "skifree", scumm: "scumm", monkey: "scumm", command: "dos", cmd: "dos", dos: "dos", msdos: "dos", netscape: "browser", iexplore: "browser", navigator: "browser" };
+  const RUN = { notepad: "notepad", wordpad: "wordpad", write: "wordpad", calc: "calc", calculadora: "calc", sol: "sol", solitaire: "sol", paciencia: "sol", mspaint: "paint", paint: "paint", pbrush: "paint", winamp: "winamp", mirc: "mirc", winmine: "mines", minas: "mines", fortune: "fortune", biscoito: "fortune", pinball: "pinball", skifree: "skifree", ski: "skifree", scumm: "scumm", comi: "scumm", monkey: "scumm", ft: "ft", fullthrottle: "ft", throttle: "ft", command: "dos", cmd: "dos", dos: "dos", msdos: "dos", netscape: "browser", iexplore: "browser", navigator: "browser" };
   function runCmd(raw) {
     const c = raw.trim();
     if (/^(https?:\/\/|www\.)\S+$/i.test(c)) {
@@ -746,7 +764,8 @@
     // canvas do jogo: 600x440 em (10,30) da página, medido no headless
     else if (open === "pinball") openAppWin("https://pinball.alula.me", "3D Pinball for Windows - Space Cadet", "pinball", { crop: { x: 10, y: 30, w: 600, h: 440 } });
     else if (open === "skifree") openAppWin("https://basicallydan.github.io/skifree.js/", "SkiFree", "skifree", { w: 640, h: 480 });
-    else if (open === "scumm") openAppWin(SCUMM, "The Curse of Monkey Island - ScummVM", "joystick-3", { w: 800, h: 620, hint: "Jogo hospedado fora do blog.", hintUrl: SCUMM_LIB });
+    else if (open === "scumm") openAppWin(SCUMM_COMI, "The Curse of Monkey Island - ScummVM", "comi", { w: 806, h: 649, noscroll: true, hint: "Demo hospedada fora do blog (se o download falhar, clique em recarregar).", hintUrl: SCUMM_LIB });
+    else if (open === "ft") openAppWin(SCUMM_FT, "Full Throttle - ScummVM", "fullthrottle", { w: 806, h: 649, noscroll: true, hint: "Demo hospedada fora do blog (se o download falhar, clique em recarregar).", hintUrl: SCUMM_LIB });
     else if (open?.startsWith("dlg:")) dialog(open.slice(4));
   }
 
